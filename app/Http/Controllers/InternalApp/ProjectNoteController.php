@@ -19,12 +19,14 @@ class ProjectNoteController extends Controller
     public function index(Request $request)
     {
         $search = trim((string) $request->query('q'));
+        $projectFilter = (int) $request->query('project_id', 0);
 
         $query = DB::table('internal_project_notes as n')
             ->leftJoin('users as u', 'u.id', '=', 'n.user_id')
             ->leftJoin('personal_informations as pi', 'pi.user_id', '=', 'n.user_id')
+            ->leftJoin('internal_projects as pj', 'pj.id', '=', 'n.project_id')
             ->whereNull('n.deleted_at')
-            ->select('n.*', DB::raw("COALESCE(NULLIF(pi.nick_name, ''), TRIM(COALESCE(pi.first_name, '') || ' ' || COALESCE(pi.last_name, '')), u.user_name, 'System') as author_name"));
+            ->select('n.*', 'pj.name as project_name', DB::raw("COALESCE(NULLIF(pi.nick_name, ''), TRIM(COALESCE(pi.first_name, '') || ' ' || COALESCE(pi.last_name, '')), u.user_name, 'System') as author_name"));
 
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
@@ -32,6 +34,10 @@ class ProjectNoteController extends Controller
                     ->orWhere('n.description', 'like', '%'.$search.'%')
                     ->orWhere('n.tags', 'like', '%'.$search.'%');
             });
+        }
+
+        if ($projectFilter > 0) {
+            $query->where('n.project_id', $projectFilter);
         }
 
         $notes = $query->orderByDesc('n.id')->get();
@@ -44,7 +50,9 @@ class ProjectNoteController extends Controller
                 ->groupBy('note_id');
         }
 
-        return view('internal-app.project.notes', compact('notes', 'images', 'search'));
+        $projects = DB::table('internal_projects')->orderBy('name')->get(['id', 'name']);
+
+        return view('internal-app.project.notes', compact('notes', 'images', 'projects', 'projectFilter', 'search'));
     }
 
     public function store(Request $request)
@@ -53,6 +61,7 @@ class ProjectNoteController extends Controller
 
         $id = DB::table('internal_project_notes')->insertGetId([
             'user_id' => InternalAppService::userId() ?: null,
+            'project_id' => $v['project_id'] ?? null,
             'title' => $v['title'],
             'description' => $v['description'] ?? null,
             'tags' => $this->normalizeTags($v['tags'] ?? null),
@@ -73,6 +82,7 @@ class ProjectNoteController extends Controller
         $v = $this->validateData($request);
 
         DB::table('internal_project_notes')->where('id', $id)->update([
+            'project_id' => $v['project_id'] ?? null,
             'title' => $v['title'],
             'description' => $v['description'] ?? null,
             'tags' => $this->normalizeTags($v['tags'] ?? null),
@@ -110,6 +120,7 @@ class ProjectNoteController extends Controller
     protected function validateData(Request $request): array
     {
         return $request->validate([
+            'project_id' => 'nullable|integer|exists:internal_projects,id',
             'title' => 'required|string|max:200',
             'description' => 'nullable|string|max:5000',
             'tags' => 'nullable|string|max:500',

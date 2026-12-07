@@ -14,12 +14,14 @@
             this.currentImages = [];
             this.deleteImages = [];
             this.add = true;
+            this.$nextTick(() => setProjectSelect('noteProjectAdd', null, null));
         },
         openEdit(note) {
             this.form = { id: note.id, title: note.title, description: note.description || '', tags: note.tags || '' };
             this.currentImages = note.images || [];
             this.deleteImages = [];
             this.edit = true;
+            this.$nextTick(() => setProjectSelect('noteProjectEdit', note.project_id, note.project_name));
         },
         toggleDelete(id) {
             this.deleteImages = this.deleteImages.includes(id)
@@ -31,8 +33,16 @@
     <div class="flex flex-wrap items-center justify-between gap-3">
         <h2 class="font-bold text-slate-800">Daftar Catatan</h2>
         <div class="flex flex-1 flex-wrap items-center justify-end gap-2">
-            <form method="GET" action="{{ route('internal.projects.notes.index') }}" class="flex min-w-[240px] flex-1 items-center gap-2 sm:max-w-md">
-                <input name="q" value="{{ $search ?? '' }}" placeholder="Cari judul, deskripsi, tag..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
+            <form method="GET" action="{{ route('internal.projects.notes.index') }}" class="flex flex-1 flex-wrap items-center gap-2 sm:max-w-2xl">
+                <input name="q" value="{{ $search ?? '' }}" placeholder="Cari judul, deskripsi, tag..." class="min-w-[160px] flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm">
+                <div class="w-44 shrink-0">
+                    <select name="project_id" data-placeholder="Semua project" onchange="this.form.submit()" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
+                        <option value="">Semua project</option>
+                        @foreach($projects as $pj)
+                        <option value="{{ $pj->id }}" @selected((int) $projectFilter === (int) $pj->id)>{{ $pj->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
                 <button class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600"><i class="fa-solid fa-magnifying-glass"></i></button>
             </form>
             <a href="{{ route('internal.projects.index') }}" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600">Project</a>
@@ -50,6 +60,8 @@
                 'title' => $n->title,
                 'description' => $n->description,
                 'tags' => $n->tags,
+                'project_id' => $n->project_id,
+                'project_name' => $n->project_name,
                 'images' => $noteImages->map(fn ($i) => ['id' => $i->id, 'url' => asset(ltrim($i->file_path, '/')), 'name' => $i->original_name])->values(),
             ];
         @endphp
@@ -67,6 +79,12 @@
                 @foreach($tags as $tag)
                 <span class="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700">#{{ $tag }}</span>
                 @endforeach
+            </div>
+            @endif
+
+            @if($n->project_name)
+            <div class="mt-2">
+                <span class="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-0.5 text-[10px] font-bold text-sky-600"><i class="fa-solid fa-diagram-project text-[9px]"></i> {{ $n->project_name }}</span>
             </div>
             @endif
 
@@ -100,6 +118,12 @@
             <div class="flex items-center justify-between"><h3 class="font-bold">Catatan Baru</h3><button @click="add=false" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button></div>
             <form class="mt-4 grid gap-3" enctype="multipart/form-data" onsubmit="return submitNote(event)">
                 <input name="title" x-model="form.title" placeholder="Judul catatan" class="rounded-xl border border-slate-200 px-3 py-2 text-sm" required>
+                <div>
+                    <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-400">Project</label>
+                    <select id="noteProjectAdd" name="project_id" data-placeholder="Pilih project..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
+                        <option value="">Tanpa project</option>
+                    </select>
+                </div>
                 <textarea name="description" x-model="form.description" rows="4" placeholder="Deskripsi catatan..." class="rounded-xl border border-slate-200 px-3 py-2 text-sm"></textarea>
                 <input name="tags" x-model="form.tags" placeholder="Tag (pisahkan dengan koma): desain, revisi, urgent" class="rounded-xl border border-slate-200 px-3 py-2 text-sm">
                 <div>
@@ -120,6 +144,12 @@
             <form class="mt-4 grid gap-3" enctype="multipart/form-data" onsubmit="return submitNote(event)">
                 <input type="hidden" name="id" x-model="form.id">
                 <input name="title" x-model="form.title" placeholder="Judul catatan" class="rounded-xl border border-slate-200 px-3 py-2 text-sm" required>
+                <div>
+                    <label class="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-400">Project</label>
+                    <select id="noteProjectEdit" name="project_id" data-placeholder="Pilih project..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
+                        <option value="">Tanpa project</option>
+                    </select>
+                </div>
                 <textarea name="description" x-model="form.description" rows="4" placeholder="Deskripsi catatan..." class="rounded-xl border border-slate-200 px-3 py-2 text-sm"></textarea>
                 <input name="tags" x-model="form.tags" placeholder="Tag (pisahkan dengan koma)" class="rounded-xl border border-slate-200 px-3 py-2 text-sm">
 
@@ -152,6 +182,28 @@
 </div>
 
 <script>
+function setProjectSelect(selectId, projectId, projectName) {
+    const sel = document.getElementById(selectId);
+    if (!sel) return;
+
+    if (projectId) {
+        let option = sel.querySelector('option[value="' + projectId + '"]');
+        if (!option) {
+            option = document.createElement('option');
+            option.value = projectId;
+            option.textContent = projectName || ('Project #' + projectId);
+            sel.appendChild(option);
+        }
+        sel.value = String(projectId);
+    } else {
+        sel.value = '';
+    }
+
+    if (window.jQuery && window.jQuery.fn && window.jQuery.fn.select2) {
+        window.jQuery(sel).val(sel.value).trigger('change.select2');
+    }
+}
+
 async function submitNote(e) {
     e.preventDefault();
     const form = e.target;
