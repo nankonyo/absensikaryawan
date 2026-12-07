@@ -86,6 +86,40 @@
         </div>
     </div>
 
+    @if($credentials->isNotEmpty())
+    <div x-data="{ show: {} }" class="ia-card p-5">
+        <h2 class="font-bold text-slate-800"><i class="fa-solid fa-key mr-1 text-slate-400"></i>Kredensial Project ({{ $credentials->count() }})</h2>
+        <div class="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            @foreach($credentials as $credential)
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-[11px]">
+                <div class="mb-1.5 flex items-center justify-between gap-2">
+                    <p class="flex items-center gap-1.5 font-bold uppercase tracking-wide text-slate-500"><i class="fa-solid fa-key text-[10px]"></i> Kredensial {{ $loop->iteration }}</p>
+                    @if($credential->url)
+                    <a href="{{ $credential->url }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[10px] font-bold text-blue-600 hover:text-blue-700"><i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i> Buka</a>
+                    @endif
+                </div>
+                <div class="space-y-1 text-slate-600">
+                    @if($credential->name)<div class="flex items-center justify-between gap-2"><span class="text-slate-400">Nama</span><span class="truncate font-semibold text-slate-700">{{ $credential->name }}</span></div>@endif
+                    @if($credential->description)<p class="whitespace-pre-line text-slate-500">{{ $credential->description }}</p>@endif
+                    @if($credential->username)<div class="flex items-center justify-between gap-2"><span class="text-slate-400">Username</span><span class="truncate font-semibold text-slate-700">{{ $credential->username }}</span></div>@endif
+                    @if($credential->password)
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-slate-400">Password</span>
+                        <span class="flex min-w-0 items-center gap-1.5">
+                            <span class="truncate font-mono font-semibold text-slate-700" x-text="show[{{ $credential->id }}] ? @js($credential->password) : '••••••••'"></span>
+                            <button type="button" @click="show[{{ $credential->id }}] = !show[{{ $credential->id }}]" class="text-slate-400 transition hover:text-blue-600" :title="show[{{ $credential->id }}] ? 'Sembunyikan' : 'Tampilkan'"><i class="fa-solid text-[10px]" :class="show[{{ $credential->id }}] ? 'fa-eye-slash' : 'fa-eye'"></i></button>
+                        </span>
+                    </div>
+                    @endif
+                    @if($credential->phone)<div class="flex items-center justify-between gap-2"><span class="text-slate-400">No HP</span><span class="truncate font-semibold text-slate-700">{{ $credential->phone }}</span></div>@endif
+                    @if($credential->email)<div class="flex items-center justify-between gap-2"><span class="text-slate-400">Email</span><span class="truncate font-semibold text-slate-700">{{ $credential->email }}</span></div>@endif
+                </div>
+            </div>
+            @endforeach
+        </div>
+    </div>
+    @endif
+
     @if($project->notes)
     <div class="ia-card p-5">
         <h2 class="font-bold text-slate-800"><i class="fa-solid fa-note-sticky mr-1 text-slate-400"></i>Catatan Project</h2>
@@ -208,6 +242,22 @@
                 <input name="account_password" type="password" placeholder="Password baru (kosongkan jika tidak diubah)" class="rounded-xl border border-slate-200 px-3 py-2 text-sm">
                 <textarea name="notes" rows="3" placeholder="Catatan project / credential tambahan" class="rounded-xl border border-slate-200 px-3 py-2 text-sm sm:col-span-2">{{ $project->notes }}</textarea>
 
+                <div class="sm:col-span-2 mt-1 flex items-start justify-between gap-3 border-t border-slate-100 pt-3">
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Kredensial</p>
+                        <p class="text-[11px] text-slate-400">Bisa menyimpan lebih dari satu akun.</p>
+                    </div>
+                    <button type="button" onclick="addCredentialRow('editCredentials')" class="inline-flex items-center gap-1.5 rounded-lg border border-blue-100 bg-white px-2.5 py-1.5 text-[10px] font-bold text-blue-600 transition hover:bg-blue-50"><i class="fa-solid fa-plus text-[9px]"></i> Tambah</button>
+                </div>
+                <div id="editCredentials" class="sm:col-span-2 space-y-2">
+                    @forelse($credentials as $credential)
+                        @include('internal-app.project._credential_row', ['credential' => $credential])
+                    @empty
+                        @include('internal-app.project._credential_row', ['credential' => null])
+                    @endforelse
+                </div>
+                <template id="credentialRowTpl">@include('internal-app.project._credential_row', ['credential' => null])</template>
+
                 <button class="rounded-xl bg-blue-600 py-2.5 font-semibold text-white sm:col-span-2">Simpan Perubahan</button>
             </form>
         </div>
@@ -230,6 +280,42 @@
 </div>
 
 <script>
+function addCredentialRow(containerId, data) {
+    const tpl = document.getElementById('credentialRowTpl');
+    if (!tpl) return;
+    const node = tpl.content.firstElementChild.cloneNode(true);
+    if (data) {
+        ['id', 'url', 'name', 'description', 'username', 'password', 'phone', 'email'].forEach(function (key) {
+            const input = node.querySelector('[data-cred="' + key + '"]');
+            if (input) input.value = data[key] || '';
+        });
+    }
+    document.getElementById(containerId).appendChild(node);
+}
+
+function collectCredentials(containerId) {
+    const root = document.getElementById(containerId);
+    if (!root) return [];
+    return Array.from(root.querySelectorAll('[data-credential-item]')).map(function (el) {
+        const val = function (key) {
+            const input = el.querySelector('[data-cred="' + key + '"]');
+            return input ? input.value.trim() : '';
+        };
+        return {
+            id: val('id') || null,
+            url: val('url'),
+            name: val('name'),
+            description: val('description'),
+            username: val('username'),
+            password: val('password'),
+            phone: val('phone'),
+            email: val('email'),
+        };
+    }).filter(function (c) {
+        return c.id || c.url || c.name || c.description || c.username || c.password || c.phone || c.email;
+    });
+}
+
 async function saveTeam(e){
     e.preventDefault();
     const fd = new FormData(e.target);
@@ -244,6 +330,7 @@ async function saveProject(e){
     e.preventDefault();
     const fd = new FormData(e.target);
     const payload = Object.fromEntries(fd.entries());
+    payload.credentials = collectCredentials('editCredentials');
     try {
         const d = await postJson('{{ route('internal.projects.update', ['id'=>$project->id]) }}', payload);
         iaToast(d.message);

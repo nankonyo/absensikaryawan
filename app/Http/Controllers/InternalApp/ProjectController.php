@@ -59,7 +59,13 @@ class ProjectController extends Controller
             ->select('m.project_id', 'm.user_id', DB::raw("COALESCE(NULLIF(p.nick_name, ''), TRIM(COALESCE(p.first_name, '') || ' ' || COALESCE(p.last_name, '')), users.user_name) as nama"))
             ->get()->groupBy('project_id');
 
-        return view('internal-app.project.index', compact('projects', 'metrics', 'activeTasks', 'recentTasks', 'users', 'members', 'search'));
+        $credentials = DB::table('internal_project_credentials')
+            ->whereNull('deleted_at')
+            ->whereIn('project_id', $projects->pluck('id')->all())
+            ->orderBy('sort_order')->orderBy('id')
+            ->get()->groupBy('project_id');
+
+        return view('internal-app.project.index', compact('projects', 'metrics', 'activeTasks', 'recentTasks', 'users', 'members', 'credentials', 'search'));
     }
 
     public function store(Request $request)
@@ -82,6 +88,15 @@ class ProjectController extends Controller
             'account_password' => 'nullable|string|max:1000',
             'notes' => 'nullable|string',
             'members' => 'nullable|array', 'members.*' => 'integer|exists:users,id',
+            'credentials' => 'nullable|array',
+            'credentials.*.id' => 'nullable|integer',
+            'credentials.*.url' => 'nullable|string|max:500',
+            'credentials.*.name' => 'nullable|string|max:150',
+            'credentials.*.description' => 'nullable|string',
+            'credentials.*.username' => 'nullable|string|max:150',
+            'credentials.*.password' => 'nullable|string|max:1000',
+            'credentials.*.phone' => 'nullable|string|max:50',
+            'credentials.*.email' => 'nullable|email|max:150',
         ]);
         $data = [
             'code' => $v['code'] ?? null, 'name' => $v['name'], 'description' => $v['description'] ?? null,
@@ -99,6 +114,7 @@ class ProjectController extends Controller
                 ]);
             }
         }
+        $this->syncCredentials((int) $id, $request->input('credentials', []));
         InternalAppService::projectActivity((int) $id, 'created', 'Project dibuat: '.$v['name']);
 
         return response()->json(['status' => true, 'message' => 'Proyek berhasil dibuat.', 'id' => $id]);
@@ -122,6 +138,15 @@ class ProjectController extends Controller
             'account_username' => 'nullable|string|max:255',
             'account_password' => 'nullable|string|max:1000',
             'notes' => 'nullable|string',
+            'credentials' => 'nullable|array',
+            'credentials.*.id' => 'nullable|integer',
+            'credentials.*.url' => 'nullable|string|max:500',
+            'credentials.*.name' => 'nullable|string|max:150',
+            'credentials.*.description' => 'nullable|string',
+            'credentials.*.username' => 'nullable|string|max:150',
+            'credentials.*.password' => 'nullable|string|max:1000',
+            'credentials.*.phone' => 'nullable|string|max:50',
+            'credentials.*.email' => 'nullable|email|max:150',
         ]);
         $data = [
             'name' => $v['name'], 'description' => $v['description'] ?? null,
@@ -131,6 +156,7 @@ class ProjectController extends Controller
         $data = array_merge($data, $this->projectMeta($v));
         $data['updated_at'] = now();
         DB::table('internal_projects')->where('id', $id)->update($data);
+        $this->syncCredentials((int) $id, $request->input('credentials', []));
         InternalAppService::projectActivity((int) $id, 'updated', 'Project diperbarui: '.$v['name']);
 
         return response()->json(['status' => true, 'message' => 'Proyek diperbarui.']);
@@ -178,8 +204,11 @@ class ProjectController extends Controller
 
         $hasCredential = ! empty($project->account_password);
         $users = InternalAppService::userOptions();
+        $credentials = DB::table('internal_project_credentials')
+            ->where('project_id', $id)->whereNull('deleted_at')
+            ->orderBy('sort_order')->orderBy('id')->get();
 
-        return view('internal-app.project.show', compact('project', 'members', 'tasks', 'logs', 'notes', 'lastStatusBy', 'hasCredential', 'users'));
+        return view('internal-app.project.show', compact('project', 'members', 'tasks', 'logs', 'notes', 'lastStatusBy', 'hasCredential', 'users', 'credentials'));
     }
 
     public function note(Request $request, $id)
@@ -245,6 +274,65 @@ class ProjectController extends Controller
         }
 
         return $meta;
+    }
+
+    protected function syncCredentials(int $projectId, array $credentials): void
+    {
+        if (! is_array($credentials)) {
+            return;
+        }
+
+        $keptIds = [];
+
+        foreach ($credentials as $index => $credential) {
+            if (! is_array($credential)) {
+                continue;
+            }
+
+            $payload = [
+                'url' => $credential['url'] ?? null,
+                'name' => $credential['name'] ?? null,
+                'description' => $credential['description'] ?? null,
+                'username' => $credential['username'] ?? null,
+                'password' => $credential['password'] ?? null,
+                'phone' => $credential['phone'] ?? null,
+                'email' => $credential['email'] ?? null,
+                'sort_order' => $index,
+                'updated_at' => now(),
+            ];
+
+            $hasValue = collect($payload)
+                ->except(['sort_order', 'updated_at'])
+                ->contains(fn ($value) => filled($value));
+
+            if (! $hasValue) {
+                continue;
+            }
+
+            $id = $credential['id'] ?? null;
+
+            if ($id) {
+                $existing = DB::table('internal_project_credentials')
+                    ->where('id', $id)->where('project_id', $projectId)->whereNull('deleted_at')->first();
+
+                if ($existing) {
+                    DB::table('internal_project_credentials')->where('id', $existing->id)->update($payload);
+                    $keptIds[] = $existing->id;
+
+                    continue;
+                }
+            }
+
+            $payload['project_id'] = $projectId;
+            $payload['created_at'] = now();
+            $keptIds[] = DB::table('internal_project_credentials')->insertGetId($payload);
+        }
+
+        DB::table('internal_project_credentials')
+            ->where('project_id', $projectId)
+            ->whereNotIn('id', $keptIds)
+            ->whereNull('deleted_at')
+            ->update(['deleted_at' => now(), 'updated_at' => now()]);
     }
 
     public function destroy($id)

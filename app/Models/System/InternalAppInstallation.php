@@ -412,6 +412,47 @@ class InternalAppInstallation extends Model
             });
         }
 
+        if (! Schema::hasTable('internal_project_credentials')) {
+            Schema::create('internal_project_credentials', function (Blueprint $t) {
+                $t->id();
+                $t->foreignId('project_id')->constrained('internal_projects')->onDelete('cascade');
+                $t->string('url', 500)->nullable();
+                $t->string('name', 150)->nullable();
+                $t->text('description')->nullable();
+                $t->string('username', 150)->nullable();
+                $t->text('password')->nullable();
+                $t->string('phone', 50)->nullable();
+                $t->string('email', 150)->nullable();
+                $t->unsignedInteger('sort_order')->default(0);
+                $t->timestamps();
+                $t->softDeletes();
+            });
+        }
+
+        if (! Schema::hasTable('internal_project_notes')) {
+            Schema::create('internal_project_notes', function (Blueprint $t) {
+                $t->id();
+                $t->foreignId('project_id')->nullable()->constrained('internal_projects')->onDelete('set null');
+                $t->foreignId('user_id')->nullable()->constrained('users')->onDelete('set null');
+                $t->string('title', 200);
+                $t->text('description')->nullable();
+                $t->string('tags', 500)->nullable();
+                $t->timestamps();
+                $t->softDeletes();
+            });
+        }
+
+        if (! Schema::hasTable('internal_project_note_images')) {
+            Schema::create('internal_project_note_images', function (Blueprint $t) {
+                $t->id();
+                $t->foreignId('note_id')->constrained('internal_project_notes')->onDelete('cascade');
+                $t->string('file_path', 500);
+                $t->string('original_name', 255)->nullable();
+                $t->unsignedInteger('sort_order')->default(0);
+                $t->timestamps();
+            });
+        }
+
         if (! Schema::hasTable('internal_tasks')) {
             Schema::create('internal_tasks', function (Blueprint $t) {
                 $t->id();

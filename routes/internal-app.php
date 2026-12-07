@@ -13,6 +13,7 @@ use App\Http\Controllers\InternalApp\GuideController;
 use App\Http\Controllers\InternalApp\ManageDataController;
 use App\Http\Controllers\InternalApp\OrgController;
 use App\Http\Controllers\InternalApp\ProjectController;
+use App\Http\Controllers\InternalApp\ProjectNoteController;
 use App\Http\Controllers\InternalApp\RoleController;
 use App\Http\Controllers\InternalApp\VideoTutorialController;
 use Illuminate\Support\Facades\Route;
@@ -28,8 +29,14 @@ Route::middleware('auth')->name('internal.')->group(function () {
         Route::get('board', [ProjectController::class, 'board'])->name('board');
         Route::get('gantt', [ProjectController::class, 'gantt'])->name('gantt');
         Route::get('guide', [GuideController::class, 'project'])->name('guide');
-        Route::post('projects/store', [ProjectController::class, 'store'])->name('store');
         Route::get('projects/{id}/credential', [ProjectController::class, 'credential'])->name('credential');
+        Route::post('projects/store', [ProjectController::class, 'store'])->name('store');
+
+        Route::get('projects/notes', [ProjectNoteController::class, 'index'])->name('notes.index');
+        Route::post('projects/notes/store', [ProjectNoteController::class, 'store'])->name('notes.store');
+        Route::post('projects/notes/{id}/update', [ProjectNoteController::class, 'update'])->name('notes.update');
+        Route::post('projects/notes/{id}/delete', [ProjectNoteController::class, 'destroy'])->name('notes.destroy');
+
         Route::get('projects/{id}', [ProjectController::class, 'show'])->name('show');
         Route::post('projects/{id}/update', [ProjectController::class, 'update'])->name('update');
         Route::post('projects/{id}/members', [ProjectController::class, 'membersUpdate'])->name('members.update');

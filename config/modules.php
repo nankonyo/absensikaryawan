@@ -95,6 +95,7 @@ return [
             ['label' => 'Laporan Activity', 'route' => 'internal.activity-report.index', 'active' => ['internal.activity-report.*'], 'roles' => ['@admin'], 'icon' => $icons['chart']],
             ['type' => 'section', 'label' => 'Project'],
             ['label' => 'Project', 'route' => 'internal.projects.index', 'active' => ['internal.projects.index', 'internal.projects.show', 'internal.projects.create', 'internal.projects.edit'], 'roles' => ['@admin', '@atasan', '@karyawan'], 'icon' => $icons['clipboard']],
+            ['label' => 'Catatan', 'route' => 'internal.projects.notes.index', 'active' => ['internal.projects.notes.*'], 'roles' => ['@admin', '@atasan', '@karyawan'], 'icon' => $icons['document']],
             ['label' => 'Kanban', 'route' => 'internal.projects.board', 'active' => ['internal.projects.board'], 'roles' => ['@admin', '@atasan', '@karyawan'], 'icon' => $icons['grid']],
             ['label' => 'Gantt', 'route' => 'internal.projects.gantt', 'active' => ['internal.projects.gantt'], 'roles' => ['@admin', '@atasan', '@karyawan'], 'icon' => $icons['chart']],
             ['label' => 'Panduan Project', 'route' => 'internal.projects.guide', 'active' => ['internal.projects.guide'], 'roles' => ['@admin', '@atasan', '@karyawan'], 'icon' => $icons['document']],
