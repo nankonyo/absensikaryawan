@@ -103,8 +103,8 @@ function fillNodeForm(form, d) {
 }
 async function createNode(e){e.preventDefault();try{const d=await postJson('{{ route('internal.organization.store') }}',Object.fromEntries(new FormData(e.target).entries()));iaToast(d.message);setTimeout(()=>iaReload(),500);}catch(err){iaToast(err.message,false)}return false}
 function editNode(d){fillNodeForm(document.getElementById('editNodeForm'),d);window.dispatchEvent(new CustomEvent('open-node-edit'));}
-async function updateNode(e){e.preventDefault();const fd=new FormData(e.target);const id=fd.get('id');try{const d=await postJson('{{ url('internal/organization') }}/'+id+'/update',Object.fromEntries(fd.entries()));iaToast(d.message);setTimeout(()=>iaReload(),500);}catch(err){iaToast(err.message,false)}return false}
-async function deleteNode(id){if(!confirm('Hapus node dan seluruh anaknya?'))return;try{const d=await postJson('{{ url('internal/organization') }}/'+id+'/delete',{});iaToast(d.message);setTimeout(()=>iaReload(),400);}catch(e){iaToast(e.message,false)}}
+async function updateNode(e){e.preventDefault();const fd=new FormData(e.target);const id=fd.get('id');try{const d=await postJson('{{ url('general-setting/organization') }}/'+id+'/update',Object.fromEntries(fd.entries()));iaToast(d.message);setTimeout(()=>iaReload(),500);}catch(err){iaToast(err.message,false)}return false}
+async function deleteNode(id){if(!confirm('Hapus node dan seluruh anaknya?'))return;try{const d=await postJson('{{ url('general-setting/organization') }}/'+id+'/delete',{});iaToast(d.message);setTimeout(()=>iaReload(),400);}catch(e){iaToast(e.message,false)}}
 async function syncDefaults(){try{const d=await postJson('{{ route('internal.organization.sync-defaults') }}',{});iaToast(d.message);setTimeout(()=>iaReload(),400);}catch(e){iaToast(e.message,false)}}
 
 initOrgSortable();

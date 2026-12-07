@@ -34,7 +34,7 @@
         {{-- RIGHT: actions --}}
         <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {{-- Notifications --}}
-            <div x-data="{ open: false }" class="relative">
+            <div x-data="notificationBell()" x-init="init()" class="relative">
                 <button @click="open = !open" @keydown.escape.window="open = false"
                         class="relative rounded-xl p-2 text-gray-600 transition hover:bg-gray-100"
                         aria-label="Notifikasi">
@@ -42,21 +42,47 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                               d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
                     </svg>
-                    <span class="absolute right-1.5 top-1.5 flex h-2 w-2">
-                        <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-70"></span>
-                        <span class="relative inline-flex h-2 w-2 rounded-full bg-red-500"></span>
-                    </span>
+                    <span x-show="unread > 0" x-cloak x-text="unread > 9 ? '9+' : unread"
+                          class="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white"></span>
                 </button>
 
                 <div x-show="open" x-cloak @click.outside="open = false"
-                     class="absolute right-0 mt-2 w-72 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl">
-                    <div class="border-b border-gray-100 px-4 py-3">
-                        <p class="text-sm font-bold text-gray-900">Notifikasi</p>
-                        <p class="text-[11px] text-gray-400">Informasi terbaru aplikasi</p>
+                     class="absolute right-0 mt-2 w-80 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl">
+                    <div class="flex items-center justify-between border-b border-gray-100 px-4 py-3">
+                        <div>
+                            <p class="text-sm font-bold text-gray-900">Notifikasi</p>
+                            <p class="text-[11px] text-gray-400">Realtime via Pusher</p>
+                        </div>
+                        <button type="button" @click="markAll()" x-show="unread > 0"
+                                class="text-[11px] font-semibold text-blue-600 hover:underline">
+                            Tandai semua
+                        </button>
                     </div>
-                    <div class="px-4 py-6 text-center text-sm text-gray-500">
-                        Belum ada notifikasi baru.
+
+                    <div class="max-h-80 overflow-y-auto">
+                        <template x-for="item in items" :key="item.id">
+                            <a :href="item.url || '#'"
+                               @click="markRead(item)"
+                               class="flex items-start gap-2 border-b border-gray-50 px-4 py-3 text-left transition hover:bg-gray-50">
+                                <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+                                </span>
+                                <span class="min-w-0 flex-1">
+                                    <span class="flex items-start justify-between gap-2">
+                                        <span class="text-xs font-bold text-gray-800" x-text="item.title"></span>
+                                        <span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-500" x-show="!item.is_read"></span>
+                                    </span>
+                                    <span class="mt-0.5 block text-[11px] leading-snug text-gray-500" x-text="item.message"></span>
+                                    <span class="mt-1 block text-[10px] text-gray-400" x-text="item.created_at"></span>
+                                </span>
+                            </a>
+                        </template>
+
+                        <div x-show="items.length === 0" class="px-4 py-8 text-center text-sm text-gray-500">
+                            Belum ada notifikasi baru.
+                        </div>
                     </div>
+
                     <a href="{{ route('dashboard') }}"
                        class="block border-t border-gray-100 bg-gray-50/70 px-4 py-2.5 text-center text-xs font-semibold text-blue-600 hover:bg-gray-100">
                         Kembali ke Dashboard

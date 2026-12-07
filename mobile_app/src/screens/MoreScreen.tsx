@@ -10,6 +10,12 @@ import { colors, radius, spacing } from '../theme';
 
 const adminGroups = [
   {
+    title: 'Modul ERP',
+    items: [
+      ['Modul ERP', 'erp-modules'],
+    ],
+  },
+  {
     title: 'Kepegawaian',
     items: [
       ['Pengguna', 'users'],
@@ -57,6 +63,7 @@ const adminGroups = [
 ];
 
 const staffItems: [string, string][] = [
+  ['Modul ERP', 'erp-modules'],
   ['Profil Saya', 'Profile'],
   ['Presensi Saya', 'Attendance'],
   ['Cuti Saya', 'Leave'],
@@ -97,6 +104,11 @@ export const MoreScreen = () => {
       return;
     }
 
+    if (resource === 'erp-modules') {
+      navigation.navigate('ErpModules');
+      return;
+    }
+
     navigation.navigate('AdminResource', { resource, title: label });
   };
 
@@ -133,11 +145,19 @@ export const MoreScreen = () => {
                 <TouchableOpacity
                   key={tab}
                   style={[styles.item, index > 0 && styles.itemBorder]}
-                  onPress={() =>
-                    tab === 'Holiday'
-                      ? navigation.navigate('Holiday')
-                      : navigation.getParent()?.navigate(tab)
-                  }
+                  onPress={() => {
+                    if (tab === 'erp-modules') {
+                      navigation.navigate('ErpModules');
+                      return;
+                    }
+
+                    if (tab === 'Holiday') {
+                      navigation.navigate('Holiday');
+                      return;
+                    }
+
+                    navigation.getParent()?.navigate(tab);
+                  }}
                 >
                   <Text style={styles.itemLabel}>{label}</Text>
                   <Ionicons name="chevron-forward" size={16} color={colors.subtle} />

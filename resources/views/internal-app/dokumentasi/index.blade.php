@@ -67,8 +67,8 @@
     function fillDocForm(form,d){['id','title','description','file_url','icon_color'].forEach(function(k){var el=form.querySelector('[name="'+k+'"]'); if(el) el.value=d[k]??'';});var c=form.querySelector('[name="is_active"]'); if(c) c.checked=!!d.is_active;}
     async function saveDoc(e){e.preventDefault();const fd=new FormData(e.target);fd.set('is_active',fd.get('is_active')?1:0);try{const d=await postForm('{{ route('internal.dokumentasi.store') }}',fd);iaToast(d.message);setTimeout(()=>iaReload(),500);}catch(err){iaToast(err.message,false)}return false}
     function editDoc(d){fillDocForm(document.getElementById('editDocForm'),d);window.dispatchEvent(new CustomEvent('open-doc-edit'));}
-    async function updateDoc(e){e.preventDefault();const fd=new FormData(e.target);const id=fd.get('id');fd.set('is_active',fd.get('is_active')?1:0);try{const d=await postForm('{{ url('internal/dokumentasi') }}/'+id+'/update',fd);iaToast(d.message);setTimeout(()=>iaReload(),500);}catch(err){iaToast(err.message,false)}return false}
-    async function deleteDoc(id){if(!confirm('Hapus dokumentasi ini?'))return;try{const d=await postJson('{{ url('internal/dokumentasi') }}/'+id+'/delete',{});iaToast(d.message);setTimeout(()=>iaReload(),400);}catch(e){iaToast(e.message,false)}}
-    async function toggleDoc(id){try{const d=await postJson('{{ url('internal/dokumentasi') }}/'+id+'/toggle',{});iaToast(d.message);setTimeout(()=>iaReload(),300);}catch(e){iaToast(e.message,false)}}
+    async function updateDoc(e){e.preventDefault();const fd=new FormData(e.target);const id=fd.get('id');fd.set('is_active',fd.get('is_active')?1:0);try{const d=await postForm('{{ url('general-setting/dokumentasi') }}/'+id+'/update',fd);iaToast(d.message);setTimeout(()=>iaReload(),500);}catch(err){iaToast(err.message,false)}return false}
+    async function deleteDoc(id){if(!confirm('Hapus dokumentasi ini?'))return;try{const d=await postJson('{{ url('general-setting/dokumentasi') }}/'+id+'/delete',{});iaToast(d.message);setTimeout(()=>iaReload(),400);}catch(e){iaToast(e.message,false)}}
+    async function toggleDoc(id){try{const d=await postJson('{{ url('general-setting/dokumentasi') }}/'+id+'/toggle',{});iaToast(d.message);setTimeout(()=>iaReload(),300);}catch(e){iaToast(e.message,false)}}
     </script>
 </x-app-layout>

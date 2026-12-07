@@ -138,9 +138,9 @@
 
 <script>
 const TASK_ID = {{ $task->id }};
-const TASK_BASE = '{{ url('internal/project-management/tasks/'.$task->id) }}';
-async function toggleSubtask(id){try{const d=await postJson('{{ url('internal/project-management/subtasks') }}/'+id+'/toggle',{});iaToast(d.message);setTimeout(()=>iaReload(),400);}catch(e){iaToast(e.message,false)}}
-async function deleteSubtask(id){try{const d=await postJson('{{ url('internal/project-management/subtasks') }}/'+id+'/delete',{});iaToast(d.message);setTimeout(()=>iaReload(),400);}catch(e){iaToast(e.message,false)}}
+const TASK_BASE = '{{ url('project-management/tasks/'.$task->id) }}';
+async function toggleSubtask(id){try{const d=await postJson('{{ url('project-management/subtasks') }}/'+id+'/toggle',{});iaToast(d.message);setTimeout(()=>iaReload(),400);}catch(e){iaToast(e.message,false)}}
+async function deleteSubtask(id){try{const d=await postJson('{{ url('project-management/subtasks') }}/'+id+'/delete',{});iaToast(d.message);setTimeout(()=>iaReload(),400);}catch(e){iaToast(e.message,false)}}
 async function addSubtask(e){e.preventDefault();try{const d=await postJson(TASK_BASE+'/subtask',{title:e.target.title.value});iaToast(d.message);setTimeout(()=>iaReload(),400);}catch(err){iaToast(err.message,false)}return false}
 async function addComment(e){e.preventDefault();try{const d=await postJson(TASK_BASE+'/comment',{body:e.target.body.value});iaToast(d.message);setTimeout(()=>iaReload(),400);}catch(err){iaToast(err.message,false)}return false}
 async function addWorklog(e){e.preventDefault();const fd=new FormData(e.target);try{const d=await postJson(TASK_BASE+'/worklog',Object.fromEntries(fd.entries()));iaToast(d.message);setTimeout(()=>iaReload(),400);}catch(err){iaToast(err.message,false)}return false}

@@ -17,12 +17,14 @@ use App\Http\Controllers\InternalApp\RoleController;
 use App\Http\Controllers\InternalApp\VideoTutorialController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware('auth')->prefix('internal')->name('internal.')->group(function () {
-    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
-    Route::get('ajax/options', [AjaxController::class, 'options'])->name('ajax.options');
+Route::middleware('auth')->name('internal.')->group(function () {
+    // Project Management dashboard = landing modul /project-management
+    Route::get('project-management', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('internal/ajax/options', [AjaxController::class, 'options'])->name('ajax.options');
 
+    // ================= PROJECT MANAGEMENT =================
     Route::prefix('project-management')->name('projects.')->group(function () {
-        Route::get('/', [ProjectController::class, 'index'])->name('index');
+        Route::get('projects', [ProjectController::class, 'index'])->name('index');
         Route::get('board', [ProjectController::class, 'board'])->name('board');
         Route::get('gantt', [ProjectController::class, 'gantt'])->name('gantt');
         Route::get('guide', [GuideController::class, 'project'])->name('guide');
@@ -48,18 +50,19 @@ Route::middleware('auth')->prefix('internal')->name('internal.')->group(function
         Route::post('presence', [ProjectController::class, 'presence'])->name('presence');
     });
 
-    Route::prefix('activity')->name('activities.')->group(function () {
+    Route::prefix('project-management/activity')->name('activities.')->group(function () {
         Route::get('/', [ActivityController::class, 'index'])->name('index');
         Route::post('store', [ActivityController::class, 'store'])->name('store');
         Route::get('export', [ActivityController::class, 'export'])->name('export');
     });
 
-    Route::prefix('activity-report')->name('activity-report.')->group(function () {
+    Route::prefix('project-management/activity-report')->name('activity-report.')->group(function () {
         Route::get('/', [ActivityReportController::class, 'index'])->name('index');
         Route::get('export', [ActivityReportController::class, 'export'])->name('export');
     });
 
-    Route::middleware('role:direksi,admin')->group(function () {
+    // ================= GENERAL SETTING =================
+    Route::middleware('role:direksi,admin')->prefix('general-setting')->group(function () {
         Route::prefix('video-tutorials')->name('video-tutorials.')->group(function () {
             Route::get('/', [VideoTutorialController::class, 'index'])->name('index');
             Route::post('/', [VideoTutorialController::class, 'store'])->name('store');

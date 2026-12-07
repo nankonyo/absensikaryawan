@@ -140,8 +140,8 @@ async function createRole(e) {
 async function editRole(id) {
     try {
         const [roleResponse, permissionResponse] = await Promise.all([
-            fetch('{{ url('internal/roles') }}/' + id + '/edit', { headers: { 'Accept': 'application/json' } }),
-            fetch('{{ url('internal/roles') }}/' + id + '/permissions', { headers: { 'Accept': 'application/json' } }),
+            fetch('{{ url('general-setting/roles') }}/' + id + '/edit', { headers: { 'Accept': 'application/json' } }),
+            fetch('{{ url('general-setting/roles') }}/' + id + '/permissions', { headers: { 'Accept': 'application/json' } }),
         ]);
         const data = await roleResponse.json();
         const permissionData = await permissionResponse.json();
@@ -185,13 +185,13 @@ async function updateRole(e) {
     const payload = Object.fromEntries(fd.entries());
     payload.is_active = fd.get('is_active') ? 1 : 0;
     payload.permissions = collectPermissions();
-    try { const d = await postJson('{{ url('internal/roles') }}/' + id + '/update', payload); iaToast(d.message); setTimeout(() => iaReload(), 500); }
+    try { const d = await postJson('{{ url('general-setting/roles') }}/' + id + '/update', payload); iaToast(d.message); setTimeout(() => iaReload(), 500); }
     catch (err) { iaToast(err.message, false); }
     return false;
 }
 async function deleteRole(id) {
     if (!confirm('Hapus role ini?')) return;
-    try { const d = await postJson('{{ url('internal/roles') }}/' + id + '/delete', {}); iaToast(d.message); setTimeout(() => iaReload(), 400); }
+    try { const d = await postJson('{{ url('general-setting/roles') }}/' + id + '/delete', {}); iaToast(d.message); setTimeout(() => iaReload(), 400); }
     catch (e) { iaToast(e.message, false); }
 }
 </script>

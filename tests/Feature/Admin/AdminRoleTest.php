@@ -71,7 +71,7 @@ class AdminRoleTest extends TestCase
 
         $secretary = User::factory()->create([
             'role_id' => Role::where('name', 'sekretaris')->value('id'),
-            'supervisor_id' => User::where('email', 'direksi@example.com')->value('id'),
+            'supervisor_id' => User::whereHas('role', fn ($query) => $query->where('name', 'direksi'))->value('id'),
         ]);
 
         $this->actingAs($secretary)->get('/dashboard')->assertRedirect(route('atasan.dashboard'));

@@ -24,4 +24,9 @@ export type MoreStackParamList = {
   AdminResource: { resource: string; title: string };
   Holiday: undefined;
   Report: undefined;
+  ErpModules: undefined;
+  ErpModuleHome: { moduleKey: string; title: string };
+  ErpRecords: { moduleKey: string; pageKey: string; title: string };
+  ErpRecordDetail: { moduleKey: string; pageKey: string; recordId: number; title: string };
+  ErpGuide: undefined;
 };

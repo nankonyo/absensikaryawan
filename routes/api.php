@@ -145,3 +145,5 @@ Route::middleware('api-token')->prefix('mobile')->group(function () {
 Route::get('mobile/reports/attendance/download', [ReportController::class, 'download'])
     ->middleware('signed')
     ->name('mobile.reports.attendance.download');
+
+require __DIR__.'/api-erp.php';

@@ -195,7 +195,7 @@
                 </button>
             </div>
 
-            <form method="POST" :action="'{{ url('/admin/attendances') }}/' + editId + '/reason'" class="mt-4 space-y-3">
+            <form method="POST" :action="'{{ url('/hrm/admin/attendances') }}/' + editId + '/reason'" class="mt-4 space-y-3">
                 @csrf
                 @method('PUT')
                 <div>

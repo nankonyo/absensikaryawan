@@ -38,7 +38,7 @@ $ganttData = $tasks->map(fn($t) => [
 @endphp
 <script>
 const ganttTasks = @json($ganttData);
-const GANTT_TASK_BASE = '{{ url('internal/project-management/tasks') }}';
+const GANTT_TASK_BASE = '{{ url('project-management/tasks') }}';
 (function(){
     if (!ganttTasks.length) return;
     const dates = ganttTasks.flatMap(t => [new Date(t.start), new Date(t.due)]).filter(d=>!isNaN(d));

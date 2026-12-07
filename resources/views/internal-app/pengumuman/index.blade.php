@@ -74,8 +74,8 @@
     }
     async function saveAnn(e){e.preventDefault();try{const d=await postForm('{{ route('internal.pengumuman.store') }}',new FormData(e.target));iaToast(d.message);setTimeout(()=>iaReload(),500);}catch(err){iaToast(err.message,false)}return false}
     function editAnn(d){fillAnnForm(document.getElementById('editAnnForm'),d);window.dispatchEvent(new CustomEvent('open-ann-edit'));}
-    async function updateAnn(e){e.preventDefault();const fd=new FormData(e.target);const id=fd.get('id');try{const d=await postForm('{{ url('internal/pengumuman') }}/'+id+'/update',fd);iaToast(d.message);setTimeout(()=>iaReload(),500);}catch(err){iaToast(err.message,false)}return false}
-    async function deleteAnn(id){if(!confirm('Hapus pengumuman ini?'))return;try{const d=await postJson('{{ url('internal/pengumuman') }}/'+id+'/delete',{});iaToast(d.message);setTimeout(()=>iaReload(),400);}catch(e){iaToast(e.message,false)}}
-    async function toggleAnn(id){try{const d=await postJson('{{ url('internal/pengumuman') }}/'+id+'/toggle',{});iaToast(d.message);setTimeout(()=>iaReload(),300);}catch(e){iaToast(e.message,false)}}
+    async function updateAnn(e){e.preventDefault();const fd=new FormData(e.target);const id=fd.get('id');try{const d=await postForm('{{ url('general-setting/pengumuman') }}/'+id+'/update',fd);iaToast(d.message);setTimeout(()=>iaReload(),500);}catch(err){iaToast(err.message,false)}return false}
+    async function deleteAnn(id){if(!confirm('Hapus pengumuman ini?'))return;try{const d=await postJson('{{ url('general-setting/pengumuman') }}/'+id+'/delete',{});iaToast(d.message);setTimeout(()=>iaReload(),400);}catch(e){iaToast(e.message,false)}}
+    async function toggleAnn(id){try{const d=await postJson('{{ url('general-setting/pengumuman') }}/'+id+'/toggle',{});iaToast(d.message);setTimeout(()=>iaReload(),300);}catch(e){iaToast(e.message,false)}}
     </script>
 </x-app-layout>

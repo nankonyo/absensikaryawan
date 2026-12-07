@@ -132,7 +132,7 @@ async function sendReportNow(component) {
 
 async function openEmailLog(id) {
     try {
-        const r = await fetch('{{ url('internal/email-logs') }}/' + id, { headers: { 'Accept': 'application/json' } });
+        const r = await fetch('{{ url('general-setting/email-logs') }}/' + id, { headers: { 'Accept': 'application/json' } });
         const d = await r.json();
         window.dispatchEvent(new CustomEvent('open-email', { detail: d }));
     } catch (e) { iaToast('Gagal memuat konten email.', false); }

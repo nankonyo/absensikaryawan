@@ -217,6 +217,53 @@ export const adminApi = {
     api.post(`/admin/resources/attendances/${id}/reason`, { work_mode: workMode }),
 };
 
+
+export type ErpPage = { key: string; title: string; singular?: string; readonly?: boolean };
+
+export type ErpModule = {
+  key: string;
+  label: string;
+  description: string;
+  color: string;
+  pages: ErpPage[];
+  summary?: {
+    page_counts: Record<string, number>;
+    status_counts: Record<string, number>;
+    total: number;
+  };
+};
+
+export type ErpRecord = {
+  id: number;
+  code: string | null;
+  title: string | null;
+  status: string;
+  status_label: string;
+  created_at: string;
+  columns: { name: string; label: string; value: string }[];
+};
+
+export type ErpRecordDetail = {
+  id: number;
+  code: string | null;
+  title: string | null;
+  status: string;
+  status_label: string;
+  created_at: string;
+  updated_at: string;
+  fields: { name: string; label: string; type: string; value: string }[];
+};
+
+export const erpApi = {
+  modules: () => api.get<{ data: ErpModule[] }>('/erp/modules'),
+  module: (module: string) => api.get<{ data: ErpModule }>('/erp/' + module),
+  records: (module: string, page: string, params?: { q?: string; page?: number; per_page?: number }) =>
+    api.get<{ data: any }>('/erp/' + module + '/' + page, { params }),
+  record: (module: string, page: string, id: number) =>
+    api.get<{ data: ErpRecordDetail }>('/erp/' + module + '/' + page + '/' + id),
+  guide: () => api.get<{ data: any }>('/erp/guide'),
+};
+
 export const appApi = {
   info: () =>
     api.get<{

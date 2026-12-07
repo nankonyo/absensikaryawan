@@ -93,7 +93,7 @@ async function dropTask(e){
     const id = draggedTask.getAttribute('data-task-id');
     list.appendChild(draggedTask);
     try {
-        const d = await postJson('{{ url('internal/project-management/tasks') }}/' + id + '/move', {status: status});
+        const d = await postJson('{{ url('project-management/tasks') }}/' + id + '/move', {status: status});
         iaToast(d.message);
     } catch(err) { iaToast(err.message, false); setTimeout(()=>iaReload(), 700); }
     draggedTask = null;
