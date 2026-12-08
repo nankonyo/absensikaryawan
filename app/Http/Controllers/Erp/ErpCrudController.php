@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -148,6 +149,14 @@ abstract class ErpCrudController extends Controller
 
         foreach ($this->pages as $page => $config) {
             $class = $this->modelFor($page);
+            $model = new $class();
+
+            if (! Schema::hasTable($model->getTable())) {
+                $pageCounts[$page] = 0;
+
+                continue;
+            }
+
             $query = $class::query();
 
             if ($this->usesKindColumn($page)) {
@@ -158,11 +167,19 @@ abstract class ErpCrudController extends Controller
         }
 
         $dashboardClass = $this->dashboardModel();
+        $dashboardModel = new $dashboardClass();
 
-        $statusCounts = $dashboardClass::select('status', DB::raw('count(*) as total'))
-            ->groupBy('status')
-            ->pluck('total', 'status')
-            ->all();
+        if (Schema::hasTable($dashboardModel->getTable())) {
+            $statusCounts = $dashboardClass::select('status', DB::raw('count(*) as total'))
+                ->groupBy('status')
+                ->pluck('total', 'status')
+                ->all();
+
+            $recent = $dashboardClass::latest('id')->limit(6)->get();
+        } else {
+            $statusCounts = [];
+            $recent = collect();
+        }
 
         return view('erp.dashboard', [
             'moduleKey' => $this->moduleKey,
@@ -172,7 +189,7 @@ abstract class ErpCrudController extends Controller
             'statuses' => $this->statuses,
             'statusCounts' => $statusCounts,
             'total' => array_sum($pageCounts),
-            'recent' => $dashboardClass::latest('id')->limit(6)->get(),
+            'recent' => $recent,
             'titleColumn' => $this->titleColumnFor(array_key_first($this->pages) ?? ''),
         ]);
     }
@@ -212,10 +229,19 @@ abstract class ErpCrudController extends Controller
     protected function report(string $page)
     {
         $class = $this->dashboardModel();
-        $statusCounts = $class::select('status', DB::raw('count(*) as total'))
-            ->groupBy('status')
-            ->pluck('total', 'status')
-            ->all();
+        $model = new $class();
+
+        if (Schema::hasTable($model->getTable())) {
+            $statusCounts = $class::select('status', DB::raw('count(*) as total'))
+                ->groupBy('status')
+                ->pluck('total', 'status')
+                ->all();
+
+            $recent = $class::latest('id')->limit(10)->get();
+        } else {
+            $statusCounts = [];
+            $recent = collect();
+        }
 
         $kindCounts = [];
 
@@ -225,6 +251,14 @@ abstract class ErpCrudController extends Controller
             }
 
             $model = $this->modelFor($key);
+            $instance = new $model();
+
+            if (! Schema::hasTable($instance->getTable())) {
+                $kindCounts[$key] = 0;
+
+                continue;
+            }
+
             $query = $model::query();
 
             if ($this->usesKindColumn($key)) {
@@ -238,7 +272,7 @@ abstract class ErpCrudController extends Controller
             'statusCounts' => $statusCounts,
             'kindCounts' => $kindCounts,
             'pages' => $this->pages,
-            'recent' => $class::latest('id')->limit(10)->get(),
+            'recent' => $recent,
             'titleColumn' => $this->titleColumnFor($page),
         ]));
     }
