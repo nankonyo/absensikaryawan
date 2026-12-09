@@ -12,35 +12,47 @@
             <p class="text-sm text-gray-500">{{ __('ui.attendance_report_desc') }}</p>
         </div>
 
-        <div class="bg-white rounded-lg shadow p-4 sm:p-6" x-data="{ type: @js($filterType) }">
-            <form action="{{ route('admin.reports.index') }}" method="GET"
+        <div class="bg-white rounded-lg shadow p-4 sm:p-6">
+            <form id="reportFilterForm" action="{{ route('admin.reports.index') }}" method="GET"
                   class="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-end">
                 <div class="lg:col-span-3">
                     <label for="filter_type" class="block text-sm font-medium text-gray-700 mb-1">{{ __('ui.filter_type') }}</label>
-                    <select id="filter_type" name="filter_type" x-model="type"
+                    <select id="filter_type" name="filter_type" onchange="reportFilterTypeChange(this.value)"
                             class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg">
-                        <option value="month">{{ __('ui.per_month') }}</option>
-                        <option value="range">{{ __('ui.between_dates') }}</option>
-                        <option value="semester">{{ __('ui.per_semester') }}</option>
-                        <option value="year">{{ __('ui.per_year') }}</option>
+                        <option value="month" @selected($filterType === 'month')>{{ __('ui.per_month') }}</option>
+                        <option value="range" @selected($filterType === 'range')>{{ __('ui.between_dates') }}</option>
+                        <option value="semester" @selected($filterType === 'semester')>{{ __('ui.per_semester') }}</option>
+                        <option value="year" @selected($filterType === 'year')>{{ __('ui.per_year') }}</option>
                     </select>
                 </div>
 
-                <div class="lg:col-span-3" x-show="type === 'month'" x-cloak>
+                @php
+                    $monthOptions = [];
+                    $monthCursor = now()->startOfYear()->subYears(2);
+                    for ($i = 0; $i < 48; $i++) {
+                        $monthOptions[] = $monthCursor->copy()->addMonths($i);
+                    }
+                @endphp
+
+                <div class="lg:col-span-3" data-filter-block="month" style="display: {{ $filterType === 'month' ? '' : 'none' }}">
                     <label for="month" class="block text-sm font-medium text-gray-700 mb-1">{{ __('ui.month') }}</label>
-                    <input id="month" type="month" name="month" value="{{ $month }}" :disabled="type !== 'month'"
-                           class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg">
+                    <select id="month" name="month"
+                            class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg">
+                        @foreach ($monthOptions as $option)
+                            <option value="{{ $option->format('Y-m') }}" @selected($month === $option->format('Y-m'))>{{ $option->format('F Y') }}</option>
+                        @endforeach
+                    </select>
                 </div>
 
-                <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3" x-show="type === 'semester'" x-cloak>
+                <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3" data-filter-block="semester" style="display: {{ $filterType === 'semester' ? '' : 'none' }}">
                     <div>
                         <label for="semester_year" class="block text-sm font-medium text-gray-700 mb-1">{{ __('ui.year') }}</label>
-                        <input id="semester_year" type="number" min="2000" max="2100" name="year" value="{{ $year }}" :disabled="type !== 'semester'"
+                        <input id="semester_year" type="number" min="2000" max="2100" name="year" value="{{ $year }}"
                                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg">
                     </div>
                     <div>
                         <label for="semester" class="block text-sm font-medium text-gray-700 mb-1">{{ __('ui.semester') }}</label>
-                        <select id="semester" name="semester" :disabled="type !== 'semester'"
+                        <select id="semester" name="semester"
                                 class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg">
                             <option value="1" @selected($semester === 1)>{{ __('ui.semester_1') }}</option>
                             <option value="2" @selected($semester === 2)>{{ __('ui.semester_2') }}</option>
@@ -48,21 +60,21 @@
                     </div>
                 </div>
 
-                <div class="lg:col-span-3" x-show="type === 'year'" x-cloak>
+                <div class="lg:col-span-3" data-filter-block="year" style="display: {{ $filterType === 'year' ? '' : 'none' }}">
                     <label for="report_year" class="block text-sm font-medium text-gray-700 mb-1">{{ __('ui.year') }}</label>
-                    <input id="report_year" type="number" min="2000" max="2100" name="year" value="{{ $year }}" :disabled="type !== 'year'"
+                    <input id="report_year" type="number" min="2000" max="2100" name="year" value="{{ $year }}"
                            class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg">
                 </div>
 
-                <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3" x-show="type === 'range'" x-cloak>
+                <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3" data-filter-block="range" style="display: {{ $filterType === 'range' ? '' : 'none' }}">
                     <div>
                         <label for="start_date" class="block text-sm font-medium text-gray-700 mb-1">{{ __('ui.start_date') }}</label>
-                        <input id="start_date" type="date" name="start_date" value="{{ $startDate }}" :disabled="type !== 'range'"
+                        <input id="start_date" type="date" name="start_date" value="{{ $startDate }}"
                                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg">
                     </div>
                     <div>
                         <label for="end_date" class="block text-sm font-medium text-gray-700 mb-1">{{ __('ui.end_date') }}</label>
-                        <input id="end_date" type="date" name="end_date" value="{{ $endDate }}" :disabled="type !== 'range'"
+                        <input id="end_date" type="date" name="end_date" value="{{ $endDate }}"
                                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg">
                     </div>
                 </div>
@@ -81,6 +93,38 @@
                 </div>
             </form>
         </div>
+
+        <script>
+            (function () {
+                window.reportFilterTypeChange = function (type) {
+                    var form = document.getElementById('reportFilterForm');
+                    if (!form) return;
+
+                    form.querySelectorAll('[data-filter-block]').forEach(function (block) {
+                        var active = block.getAttribute('data-filter-block') === type;
+                        block.style.display = active ? '' : 'none';
+                        block.querySelectorAll('input, select, textarea').forEach(function (input) {
+                            input.disabled = !active;
+                        });
+                    });
+                };
+
+                var init = function () {
+                    var select = document.getElementById('filter_type');
+                    if (!select) return;
+                    select.onchange = function () {
+                        window.reportFilterTypeChange(this.value);
+                    };
+                    window.reportFilterTypeChange(select.value || 'month');
+                };
+
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', init);
+                } else {
+                    init();
+                }
+            })();
+        </script>
 
         <div class="bg-white rounded-lg shadow overflow-hidden">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-4 sm:px-6 py-4 border-b border-gray-200">
