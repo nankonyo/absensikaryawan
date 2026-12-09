@@ -302,6 +302,9 @@ export const AttendanceScreen = () => {
   const workMode = data?.work_mode ?? 'WFO';
   const isWfo = workMode === 'WFO';
   const workIcon = workMode === 'WFH' ? 'home' : workMode === 'WFA' ? 'globe' : 'location';
+  const visibleReasons = (data?.reasons ?? []).filter(
+    (reason) => !isWfo || String(reason.name).toUpperCase() !== 'WFO',
+  );
 
   return (
     <Screen
@@ -383,7 +386,7 @@ export const AttendanceScreen = () => {
               <>
                 <Text style={styles.sectionLabel}>Alasan kehadiran (wajib jika di luar zona)</Text>
                 <View style={styles.chips}>
-                  {(data?.reasons ?? []).map((reason) => (
+                  {visibleReasons.map((reason) => (
                     <TouchableOpacity
                       key={reason.id}
                       style={[styles.chip, reasonId === reason.id && styles.chipActive]}

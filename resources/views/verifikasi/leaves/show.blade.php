@@ -81,21 +81,37 @@
                     <form id="verificationForm" method="POST">
                         @csrf
 
+                        <div class="mb-4 rounded-lg border border-gray-200 bg-gray-50 p-4">
+                            <p class="mb-2 text-sm font-semibold text-gray-900">{{ __('ui.verification_checklist') }}</p>
+                            <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                @foreach($checklist as $key => $label)
+                                    <label class="flex items-start gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700">
+                                        <input type="checkbox" name="checklist[{{ $key }}]" value="1"
+                                               class="verification-checklist mt-0.5 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                                        <span>{{ $label }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
+                            @error('checklist')
+                                <p class="mt-2 text-xs font-medium text-red-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+
                         <div class="mb-4">
                             <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('ui.notes_optional') }}</label>
                             <textarea name="notes" rows="3"
                                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"></textarea>
                         </div>
 
-                        <div class="flex gap-4">
-                            <button type="button"
-                                    onclick="submitVerification('{{ route('verifikasi.leaves.approve', $leave) }}')"
-                                    class="flex-1 px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg transition">
-                                {{ __('ui.verify_and_approve') }}
-                            </button>
+                        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                            <label class="flex flex-1 items-start gap-3 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm font-semibold text-green-800">
+                                <input type="checkbox" id="approveCheck" onchange="approveByCheck(this)"
+                                       class="mt-0.5 h-4 w-4 rounded border-green-400 text-green-600 focus:ring-green-500">
+                                <span>Verifikasi &amp; Setujui — centang untuk approve</span>
+                            </label>
                             <button type="button"
                                     onclick="submitVerification('{{ route('verifikasi.leaves.reject', $leave) }}')"
-                                    class="flex-1 px-6 py-3 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg transition">
+                                    class="px-6 py-3 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg transition">
                                 {{ __('ui.reject') }}
                             </button>
                         </div>
@@ -127,6 +143,23 @@
                             <p class="text-gray-900">{{ $leave->notes }}</p>
                         </div>
                     @endif
+
+                    @php($savedChecklist = $leave->verification_checklist ? (json_decode($leave->verification_checklist, true) ?: []) : [])
+                    @if($savedChecklist)
+                        <div class="mt-4">
+                            <p class="text-sm text-gray-500 mb-2">{{ __('ui.verification_checklist') }}</p>
+                            <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                @foreach($savedChecklist as $key)
+                                    @if(isset($checklist[$key]))
+                                        <div class="flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">
+                                            <span class="font-bold">✓</span>
+                                            <span>{{ $checklist[$key] }}</span>
+                                        </div>
+                                    @endif
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
                 </div>
             @endif
         </div>
@@ -135,8 +168,35 @@
     <script>
         function submitVerification(action) {
             const form = document.getElementById('verificationForm');
+
+            if (action.indexOf('/approve') !== -1) {
+                const boxes = form.querySelectorAll('.verification-checklist');
+                const allChecked = Array.from(boxes).every((box) => box.checked);
+
+                if (!allChecked) {
+                    alert('Centang semua checklist verifikasi terlebih dahulu.');
+                    return;
+                }
+            }
+
             form.action = action;
             form.submit();
+        }
+
+        function approveByCheck(el) {
+            if (!el.checked) return;
+
+            const form = document.getElementById('verificationForm');
+            const boxes = form.querySelectorAll('.verification-checklist');
+            const allChecked = Array.from(boxes).every((box) => box.checked);
+
+            if (!allChecked) {
+                alert('Centang semua checklist verifikasi terlebih dahulu.');
+                el.checked = false;
+                return;
+            }
+
+            submitVerification('{{ route('verifikasi.leaves.approve', $leave) }}');
         }
     </script>
 </x-app-layout>

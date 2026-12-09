@@ -60,6 +60,8 @@ class ApprovalController extends Controller
 
         $leave->update([
             'status' => 'approved',
+            'approved_by' => $leave->approved_by ?? $user->id,
+            'approved_at' => $leave->approved_at ?? now(),
             'verified_by' => $user->id,
             'verified_at' => now(),
             'notes' => $request->input('notes'),

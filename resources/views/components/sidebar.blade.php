@@ -136,6 +136,30 @@
                 </div>
 
                 <div class="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+                    <div>
+                        <p class="px-2 pb-2 text-[10px] font-bold uppercase tracking-wider text-gray-400">Ringkasan</p>
+                        <a href="{{ route('dashboard') }}"
+                           data-no-spa
+                           @click="moduleOpen = false"
+                           class="group flex items-start gap-3 rounded-2xl border p-2.5 transition
+                                  {{ $isOverview ? 'border-blue-300 bg-blue-50/70' : 'border-gray-100 bg-white hover:border-blue-200 hover:bg-blue-50/30' }}">
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-white shadow-sm">
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+                                </svg>
+                            </span>
+                            <span class="min-w-0 flex-1">
+                                <span class="flex items-center gap-1.5">
+                                    <span class="truncate text-sm font-bold text-gray-800">Semua Modul</span>
+                                    @if($isOverview)
+                                        <span class="shrink-0 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-emerald-700">Aktif</span>
+                                    @endif
+                                </span>
+                                <span class="mt-0.5 block text-[11px] leading-snug text-gray-500">Tampilkan seluruh menu sesuai role Anda.</span>
+                            </span>
+                        </a>
+                    </div>
+
                     @foreach($moduleGroups as $group)
                         <div>
                             <p class="px-2 pb-2 text-[10px] font-bold uppercase tracking-wider text-gray-400">{{ $group['label'] }}</p>

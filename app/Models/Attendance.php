@@ -27,6 +27,7 @@ class Attendance extends Model
         'verified_by',
         'verified_at',
         'verification_notes',
+        'verification_checklist',
         'notes',
         'work_duration',
         'late_duration',

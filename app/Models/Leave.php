@@ -20,6 +20,7 @@ class Leave extends Model
         'approved_at',
         'verified_by',
         'verified_at',
+        'verification_checklist',
         'notes',
     ];
 

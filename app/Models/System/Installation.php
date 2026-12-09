@@ -252,6 +252,7 @@ class Installation extends Model
                 $table->foreignId('verified_by')->nullable()->constrained('users')->nullOnDelete();
                 $table->timestamp('verified_at')->nullable();
                 $table->text('verification_notes')->nullable();
+                $table->text('verification_checklist')->nullable();
                 $table->timestamps();
                 $table->index(['user_id', 'date']);
                 $table->index('date');
@@ -288,6 +289,7 @@ class Installation extends Model
                 $table->text('notes')->nullable();
                 $table->foreignId('verified_by')->nullable()->constrained('users')->nullOnDelete();
                 $table->timestamp('verified_at')->nullable();
+                $table->text('verification_checklist')->nullable();
                 $table->timestamps();
                 $table->index(['user_id', 'start_date']);
                 $table->index('status');
@@ -686,6 +688,18 @@ class Installation extends Model
                 $table->timestamp('consumed_at')->nullable();
                 $table->timestamps();
                 $table->index(['email', 'consumed_at']);
+            });
+        }
+
+        if (Schema::hasTable('leaves') && ! Schema::hasColumn('leaves', 'verification_checklist')) {
+            Schema::table('leaves', function (Blueprint $table) {
+                $table->text('verification_checklist')->nullable();
+            });
+        }
+
+        if (Schema::hasTable('attendances') && ! Schema::hasColumn('attendances', 'verification_checklist')) {
+            Schema::table('attendances', function (Blueprint $table) {
+                $table->text('verification_checklist')->nullable();
             });
         }
 

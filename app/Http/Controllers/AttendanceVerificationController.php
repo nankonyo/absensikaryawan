@@ -7,6 +7,13 @@ use Illuminate\Http\Request;
 
 class AttendanceVerificationController extends Controller
 {
+    public const CHECKLIST = [
+        'lokasi' => 'Lokasi presensi sesuai',
+        'foto' => 'Foto/selfie jelas',
+        'alasan' => 'Alasan kehadiran valid',
+        'waktu' => 'Waktu check-in/out wajar',
+    ];
+
     public function index(Request $request)
     {
         $status = $request->query('status', 'pending');
@@ -24,7 +31,12 @@ class AttendanceVerificationController extends Controller
             ? 'admin.attendance-verifications'
             : 'atasan.attendance-verifications';
 
-        return view('attendance-verifications.index', compact('attendances', 'status', 'routePrefix'));
+        return view('attendance-verifications.index', [
+            'attendances' => $attendances,
+            'status' => $status,
+            'routePrefix' => $routePrefix,
+            'checklist' => self::CHECKLIST,
+        ]);
     }
 
     public function approve(Request $request, Attendance $attendance)
@@ -33,7 +45,17 @@ class AttendanceVerificationController extends Controller
 
         $request->validate([
             'notes' => 'nullable|string|max:500',
+            'checklist' => 'required|array',
         ]);
+
+        $checked = array_keys(array_filter((array) $request->input('checklist', []), fn ($value) => (bool) $value));
+        $missing = array_diff(array_keys(self::CHECKLIST), $checked);
+
+        if ($missing !== []) {
+            return back()
+                ->withErrors(['checklist' => 'Semua checklist verifikasi harus dicentang.'])
+                ->withInput();
+        }
 
         $oldValues = $attendance->toArray();
 
@@ -42,6 +64,7 @@ class AttendanceVerificationController extends Controller
             'verified_by' => auth()->id(),
             'verified_at' => now(),
             'verification_notes' => $request->notes,
+            'verification_checklist' => json_encode(array_values($checked)),
         ]);
 
         \App\Models\AuditLog::log('attendance_verified', 'Attendance', $attendance->id, $oldValues, $attendance->toArray());

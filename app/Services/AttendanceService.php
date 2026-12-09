@@ -354,8 +354,8 @@ class AttendanceService
      */
     protected function storePhotoFromBase64(string $base64Data, string $type, int $userId): string
     {
-        // Remove data:image/jpeg;base64, prefix
-        $image = str_replace('data:image/jpeg;base64,', '', $base64Data);
+        // Remove data URI prefix (jpeg/png/heic, etc.)
+        $image = preg_replace('#^data:image/[a-zA-Z0-9.+-]+;base64,#', '', $base64Data);
         $image = str_replace(' ', '+', $image);
         $imageData = base64_decode($image);
 

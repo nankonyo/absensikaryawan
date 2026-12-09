@@ -8,6 +8,13 @@ use Illuminate\Http\Request;
 
 class LeaveController extends Controller
 {
+    public const CHECKLIST = [
+        'data' => 'Data pengajuan sudah sesuai',
+        'saldo' => 'Saldo cuti mencukupi',
+        'lampiran' => 'Lampiran/dokumen lengkap',
+        'jadwal' => 'Tidak bentrok dengan jadwal kerja',
+    ];
+
     public function index(Request $request)
     {
         $status = $request->query('status', 'pending');
@@ -26,7 +33,10 @@ class LeaveController extends Controller
     {
         $leave->load('user', 'approver', 'verifier');
 
-        return view('verifikasi.leaves.show', compact('leave'));
+        return view('verifikasi.leaves.show', [
+            'leave' => $leave,
+            'checklist' => self::CHECKLIST,
+        ]);
     }
 
     public function approve(Request $request, Leave $leave)
@@ -37,7 +47,17 @@ class LeaveController extends Controller
 
         $request->validate([
             'notes' => 'nullable|string|max:500',
+            'checklist' => 'required|array',
         ]);
+
+        $checked = array_keys(array_filter((array) $request->input('checklist', []), fn ($value) => (bool) $value));
+        $missing = array_diff(array_keys(self::CHECKLIST), $checked);
+
+        if ($missing !== []) {
+            return back()
+                ->withErrors(['checklist' => 'Semua checklist verifikasi harus dicentang.'])
+                ->withInput();
+        }
 
         $oldValues = $leave->toArray();
 
@@ -47,6 +67,7 @@ class LeaveController extends Controller
             'approved_at' => $leave->approved_at ?? now(),
             'verified_by' => auth()->id(),
             'verified_at' => now(),
+            'verification_checklist' => json_encode(array_values($checked)),
             'notes' => $request->input('notes', $leave->notes),
         ]);
 

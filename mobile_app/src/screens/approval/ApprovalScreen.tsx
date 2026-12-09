@@ -5,10 +5,13 @@ import { Screen } from '../../components/Screen';
 import { Badge, Button, Card, EmptyState } from '../../components/ui';
 import { approvalApi } from '../../api/endpoints';
 import { apiMessage } from '../../api/client';
+import { useAuth } from '../../context/AuthContext';
 import type { Leave } from '../../types';
 import { colors, spacing, statusColor } from '../../theme';
 
 export const ApprovalScreen = () => {
+  const { user } = useAuth();
+  const canVerify = Boolean(user?.can_verify_leaves);
   const [leaves, setLeaves] = useState<Leave[]>([]);
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState<number | null>(null);
@@ -28,10 +31,11 @@ export const ApprovalScreen = () => {
     load();
   }, [load]);
 
-  const act = async (leave: Leave, action: 'approve' | 'reject') => {
+  const act = async (leave: Leave, action: 'approve' | 'reject' | 'verify') => {
     setProcessing(leave.id);
     try {
       if (action === 'approve') await approvalApi.approve(leave.id);
+      else if (action === 'verify') await approvalApi.verify(leave.id);
       else await approvalApi.reject(leave.id);
       await load();
     } catch (err) {
@@ -69,12 +73,21 @@ export const ApprovalScreen = () => {
           </Text>
           {leave.reason ? <Text style={styles.reason}>{leave.reason}</Text> : null}
           <View style={styles.actions}>
-            <Button
-              label={processing === leave.id ? 'Memproses...' : 'Setujui'}
-              onPress={() => act(leave, 'approve')}
-              disabled={processing === leave.id}
-              style={{ flex: 1 }}
-            />
+            {canVerify ? (
+              <Button
+                label={processing === leave.id ? 'Memproses...' : 'Verifikasi'}
+                onPress={() => act(leave, 'verify')}
+                disabled={processing === leave.id}
+                style={{ flex: 1 }}
+              />
+            ) : (
+              <Button
+                label={processing === leave.id ? 'Memproses...' : 'Setujui'}
+                onPress={() => act(leave, 'approve')}
+                disabled={processing === leave.id}
+                style={{ flex: 1 }}
+              />
+            )}
             <Button
               label="Tolak"
               variant="danger"

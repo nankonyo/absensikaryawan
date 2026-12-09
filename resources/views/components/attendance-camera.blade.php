@@ -22,10 +22,10 @@
         <!-- Camera full-screen: covers navbar & sidebar -->
         <div class="camera-frame absolute inset-0">
             <video x-ref="video" autoplay playsinline muted
-                   x-show="!captured"
+                   x-show="!isIos && !captured"
                    class="absolute left-1/2 top-1/2 h-[min(82vw,62vh)] w-[min(82vw,62vh)] -translate-x-1/2 -translate-y-1/2 rounded-full object-cover"></video>
 
-            <img x-ref="preview" x-show="captured" x-cloak
+            <img x-ref="preview" x-show="!isIos && captured" x-cloak
                  class="absolute left-1/2 top-1/2 h-[min(82vw,62vh)] w-[min(82vw,62vh)] -translate-x-1/2 -translate-y-1/2 rounded-full object-cover" alt="{{ __('ui.selfie_photo') }}">
 
             <!-- Transparent badge: Masuk / Keluar -->
@@ -34,7 +34,7 @@
             </span>
 
             <!-- Face position guide: lingkaran tengah -->
-            <div x-show="!captured || busy" x-cloak
+            <div x-show="!isIos && (!captured || busy)" x-cloak
                  class="pointer-events-none absolute inset-0 flex items-center justify-center">
                 <div x-ref="guide" class="relative aspect-square w-[min(82vw,62vh)] rounded-full border-4 {{ $ring }} shadow-[0_0_0_9999px_#000] transition-transform duration-200"
                      :class="faceDetected ? 'scale-105' : ''">
@@ -43,18 +43,52 @@
                 </div>
             </div>
 
-            <p x-show="!captured" x-cloak
+            <p x-show="!isIos && !captured" x-cloak
                class="pointer-events-none absolute inset-x-0 bottom-10 text-center text-sm font-medium text-white drop-shadow">
                 <span x-show="!faceDetected && !fallbackMode" x-cloak>{{ __('ui.face_auto_guide') }}</span>
                 <span x-show="faceDetected" x-cloak class="font-semibold text-green-300">{{ __('ui.face_detected_hold') }}</span>
                 <span x-show="fallbackMode" x-cloak>{{ __('ui.face_auto_fallback') }}</span>
             </p>
 
+            <!-- iOS (iPhone/iPad): permission kamera sering gagal, jadi pakai unggah foto. -->
+            <div x-show="isIos" x-cloak
+                 class="absolute inset-0 z-30 flex flex-col items-center justify-center gap-5 bg-slate-900 p-6 text-center text-white">
+                <span class="absolute right-3 top-3 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-white backdrop-blur-sm">
+                    {{ $label }}
+                </span>
+                <div class="w-full max-w-xs">
+                    <div class="relative mx-auto aspect-[3/4] w-full overflow-hidden rounded-2xl border border-white/20 bg-black/40">
+                        <img x-ref="iosPreview" x-show="captured" x-cloak
+                             class="h-full w-full object-cover" alt="{{ __('ui.selfie_photo') }}">
+                        <div x-show="!captured" x-cloak class="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-white/70">
+                            <svg class="h-12 w-12" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
+                            </svg>
+                            <p class="text-sm">{{ __('ui.upload_photo_help') }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <input type="file" accept="image/*" x-ref="fileInput" @change="onUpload($event)" class="hidden">
+
+                <button type="button" @click="$refs.fileInput.click()"
+                        class="w-full max-w-xs rounded-full {{ $button }} px-6 py-3 font-semibold text-white">
+                    {{ __('ui.choose_photo') }}
+                </button>
+
+                <button type="button" x-show="captured" x-cloak @click="submitUpload()" :disabled="busy"
+                        class="w-full max-w-xs rounded-full bg-white px-6 py-3 font-semibold text-slate-900 disabled:opacity-60">
+                    <span x-show="!busy">{{ __('ui.submit_attendance') }}</span>
+                    <span x-show="busy" x-cloak>{{ __('ui.processing') }}</span>
+                </button>
+            </div>
+
             <!-- Permission gate: camera/location (iOS Safari) -->
             <div x-show="cameraPermissionNeeded || locationPermissionNeeded" x-cloak
                  class="absolute inset-0 z-[45] flex flex-col items-center justify-center gap-4 bg-black/85 p-6 text-center text-white">
                 <p class="text-base font-semibold">Izinkan akses untuk melanjutkan presensi</p>
-                <p class="max-w-sm text-sm text-white/80">Aktifkan kamera dan lokasi. Jika prompt tidak muncul, buka Pengaturan iPhone → Safari → Kamera/Lokasi.</p>
+                <p class="max-w-sm text-sm text-white/80">Aktifkan akses lokasi. Jika prompt tidak muncul, izinkan lewat pengaturan browser/HP Anda.</p>
                 <button type="button" x-show="cameraPermissionNeeded" @click="requestCamera()"
                         class="w-full max-w-xs rounded-full {{ $button }} px-6 py-3 font-semibold text-white">
                     Izinkan Kamera
@@ -147,6 +181,8 @@
         faceNotMatch: @json(__('ui.face_not_match')),
         faceLibraryFailed: @json(__('ui.face_library_failed')),
         errorTitle: @json(__('ui.error_title')),
+        photoInvalid: @json(__('ui.photo_invalid')),
+        photoRequired: @json(__('ui.photo_required')),
     };
 
     function attendanceCamera() {
@@ -172,6 +208,7 @@
             cameraPermissionNeeded: false,
             locationPermissionNeeded: false,
             locationReady: false,
+            isIos: false,
 
             async init() {
                 // Kunci scroll: kamera menutup seluruh viewport, termasuk navbar.
@@ -180,6 +217,19 @@
                 document.documentElement.style.overflow = 'hidden';
                 document.body.style.overflow = 'hidden';
 
+                // iPhone/iPad sering gagal memberi izin kamera di browser, jadi
+                // untuk perangkat iOS langsung pakai unggah foto dari galeri.
+                this.isIos = this.detectIos();
+
+                if (this.isIos) {
+                    this.startPositionWatch();
+
+                    this._onResize = () => this.fitGuide();
+                    window.addEventListener('resize', this._onResize);
+
+                    return;
+                }
+
                 // Warm up models + avatar descriptor and GPS while the user aims the camera.
                 await this.startCamera();
                 this.startPositionWatch();
@@ -187,6 +237,13 @@
 
                 this._onResize = () => this.fitGuide();
                 window.addEventListener('resize', this._onResize);
+            },
+
+            detectIos() {
+                const ua = navigator.userAgent || '';
+
+                return /iPad|iPhone|iPod/.test(ua)
+                    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
             },
 
             destroy() {
@@ -477,7 +534,89 @@
                 try {
                     this.drawFrame();
                     this.stopCamera();
+                } catch (error) {
+                    this.busy = false;
+                    this.captured = false;
+                    this.toast(error.message);
+                    await this.startCamera();
 
+                    return;
+                }
+
+                await this.finalizeAttendance();
+            },
+
+            async onUpload(event) {
+                const input = event.target;
+                const file = input.files && input.files[0];
+
+                if (!file) {
+                    return;
+                }
+
+                if (!file.type || !file.type.startsWith('image/')) {
+                    this.toast(MSG.photoInvalid);
+                    input.value = '';
+
+                    return;
+                }
+
+                try {
+                    const dataUrl = await this.normalizeImage(file);
+                    this.$refs.photoData.value = dataUrl;
+                    this.$refs.iosPreview.src = dataUrl;
+                    this.captured = true;
+                } catch (error) {
+                    this.toast(MSG.photoInvalid);
+                } finally {
+                    input.value = '';
+                }
+            },
+
+            normalizeImage(file) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+
+                    reader.onload = () => {
+                        const image = new Image();
+
+                        image.onload = () => {
+                            const canvas = this.$refs.canvas;
+                            const context = canvas.getContext('2d');
+                            const maxSize = 900;
+                            const scale = Math.min(1, maxSize / Math.max(image.width, image.height));
+
+                            canvas.width = Math.round(image.width * scale);
+                            canvas.height = Math.round(image.height * scale);
+                            context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+                            resolve(canvas.toDataURL('image/jpeg', 0.85));
+                        };
+                        image.onerror = () => reject(new Error('invalid image'));
+                        image.src = reader.result;
+                    };
+                    reader.onerror = () => reject(new Error('read failed'));
+                    reader.readAsDataURL(file);
+                });
+            },
+
+            async submitUpload() {
+                if (this.busy) {
+                    return;
+                }
+
+                if (!this.$refs.photoData.value) {
+                    this.toast(MSG.photoRequired);
+
+                    return;
+                }
+
+                this.busy = true;
+                await this.finalizeAttendance();
+            },
+
+            async finalizeAttendance() {
+                try {
                     // Auto-shot sudah dilakukan client; identitas diverifikasi
                     // server (InsightFace). Di sini cukup ambil lokasi.
                     const position = await this.withTimeout(
@@ -502,8 +641,14 @@
                     this.submitAttendance(position);
                 } catch (error) {
                     this.busy = false;
-                    this.captured = false;
                     this.toast(error.message);
+
+                    // Pada perangkat iOS cukup unggah ulang foto; kamera tidak dipakai.
+                    if (this.isIos) {
+                        return;
+                    }
+
+                    this.captured = false;
                     await this.startCamera();
 
                     // Beri jeda singkat sebelum mencoba lagi agar pesan error tidak berulang terlalu cepat.
