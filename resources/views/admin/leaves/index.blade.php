@@ -45,8 +45,11 @@
         </label>
     </form>
 
+    <x-bulk-verify-bar :action="route('admin.leaves.bulk-approve')" :button="__('ui.approve_selected')" />
+
     <x-table-view
         :headers="[
+            '',
             __('ui.employee'),
             __('ui.period'),
             __('ui.days_label'),
@@ -58,6 +61,13 @@
     >
         @foreach($leaves as $leave)
             <tr>
+                <td class="px-6 py-4">
+                    @if($leave->status === 'pending')
+                        <input type="checkbox" name="ids[]" value="{{ $leave->id }}"
+                               form="bulk-form"
+                               class="bulk-checkbox h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                    @endif
+                </td>
                 <td data-label="{{ __('ui.employee') }}" class="px-6 py-4 whitespace-nowrap">
                     <x-employee-cell :user="$leave->user" />
                 </td>

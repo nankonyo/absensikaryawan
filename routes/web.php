@@ -77,12 +77,14 @@ Route::middleware(['auth', 'role:direksi,admin'])->name('admin.')->group(functio
 
         // Outside-zone attendance verification.
         Route::get('/attendance-verifications', [App\Http\Controllers\AttendanceVerificationController::class, 'index'])->name('attendance-verifications.index');
+        Route::post('/attendance-verifications/bulk-verify', [App\Http\Controllers\AttendanceVerificationController::class, 'bulkVerify'])->name('attendance-verifications.bulk-verify');
         Route::post('/attendance-verifications/{attendance}/approve', [App\Http\Controllers\AttendanceVerificationController::class, 'approve'])->name('attendance-verifications.approve');
         Route::post('/attendance-verifications/{attendance}/reject', [App\Http\Controllers\AttendanceVerificationController::class, 'reject'])->name('attendance-verifications.reject');
 
         // Leave management
         Route::get('/leaves', [App\Http\Controllers\Admin\LeaveController::class, 'index'])->name('leaves.index');
         Route::get('/leaves/{leave}', [App\Http\Controllers\Admin\LeaveController::class, 'show'])->name('leaves.show');
+        Route::post('/leaves/bulk-approve', [App\Http\Controllers\Admin\LeaveController::class, 'bulkApprove'])->name('leaves.bulk-approve');
         Route::post('/leaves/{leave}/approve', [App\Http\Controllers\Admin\LeaveController::class, 'approve'])->name('leaves.approve');
         Route::post('/leaves/{leave}/reject', [App\Http\Controllers\Admin\LeaveController::class, 'reject'])->name('leaves.reject');
 
@@ -141,6 +143,7 @@ Route::middleware(['auth', 'role:general_manager,sekretaris,manager,supervisor']
 
         // Outside-zone attendance verification.
         Route::get('/attendance-verifications', [App\Http\Controllers\AttendanceVerificationController::class, 'index'])->name('attendance-verifications.index');
+        Route::post('/attendance-verifications/bulk-verify', [App\Http\Controllers\AttendanceVerificationController::class, 'bulkVerify'])->name('attendance-verifications.bulk-verify');
         Route::post('/attendance-verifications/{attendance}/approve', [App\Http\Controllers\AttendanceVerificationController::class, 'approve'])->name('attendance-verifications.approve');
         Route::post('/attendance-verifications/{attendance}/reject', [App\Http\Controllers\AttendanceVerificationController::class, 'reject'])->name('attendance-verifications.reject');
 
@@ -156,6 +159,7 @@ Route::middleware(['auth', 'role:general_manager,sekretaris,manager,supervisor']
 Route::middleware(['auth', 'leave-verifier'])->prefix('hrm/verifikasi')->name('verifikasi.')->group(function () {
     Route::get('/leaves', [App\Http\Controllers\Verifikasi\LeaveController::class, 'index'])->name('leaves.index');
     Route::get('/leaves/{leave}', [App\Http\Controllers\Verifikasi\LeaveController::class, 'show'])->name('leaves.show');
+    Route::post('/leaves/bulk-approve', [App\Http\Controllers\Verifikasi\LeaveController::class, 'bulkApprove'])->name('leaves.bulk-approve');
     Route::post('/leaves/{leave}/approve', [App\Http\Controllers\Verifikasi\LeaveController::class, 'approve'])->name('leaves.approve');
     Route::post('/leaves/{leave}/reject', [App\Http\Controllers\Verifikasi\LeaveController::class, 'reject'])->name('leaves.reject');
 });

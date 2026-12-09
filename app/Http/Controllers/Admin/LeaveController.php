@@ -44,6 +44,7 @@ class LeaveController extends Controller
     public function show(Leave $leave)
     {
         $leave->load('user', 'approver');
+
         return view('admin.leaves.show', compact('leave'));
     }
 
@@ -71,6 +72,35 @@ class LeaveController extends Controller
         return redirect()
             ->route('admin.leaves.index')
             ->with('success', __('ui.leave_approved_success'));
+    }
+
+    public function bulkApprove(Request $request)
+    {
+        $request->validate([
+            'ids' => 'required|array',
+            'ids.*' => 'integer',
+        ]);
+
+        $leaves = Leave::whereIn('id', $request->input('ids', []))
+            ->where('status', 'pending')
+            ->get();
+
+        $count = 0;
+
+        foreach ($leaves as $leave) {
+            $oldValues = $leave->toArray();
+
+            $leave->update([
+                'status' => 'approved',
+                'approved_by' => auth()->id(),
+                'approved_at' => now(),
+            ]);
+
+            \App\Models\AuditLog::log('leave_approved', 'Leave', $leave->id, $oldValues, $leave->toArray());
+            $count++;
+        }
+
+        return back()->with('success', __('ui.leave_bulk_approved_success', ['count' => $count]));
     }
 
     public function reject(Request $request, Leave $leave)

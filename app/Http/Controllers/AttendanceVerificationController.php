@@ -35,7 +35,6 @@ class AttendanceVerificationController extends Controller
             'attendances' => $attendances,
             'status' => $status,
             'routePrefix' => $routePrefix,
-            'checklist' => self::CHECKLIST,
         ]);
     }
 
@@ -45,16 +44,13 @@ class AttendanceVerificationController extends Controller
 
         $request->validate([
             'notes' => 'nullable|string|max:500',
-            'checklist' => 'required|array',
+            'checklist' => 'nullable|array',
         ]);
 
         $checked = array_keys(array_filter((array) $request->input('checklist', []), fn ($value) => (bool) $value));
-        $missing = array_diff(array_keys(self::CHECKLIST), $checked);
 
-        if ($missing !== []) {
-            return back()
-                ->withErrors(['checklist' => 'Semua checklist verifikasi harus dicentang.'])
-                ->withInput();
+        if ($checked === []) {
+            $checked = array_keys(self::CHECKLIST);
         }
 
         $oldValues = $attendance->toArray();
@@ -70,6 +66,38 @@ class AttendanceVerificationController extends Controller
         \App\Models\AuditLog::log('attendance_verified', 'Attendance', $attendance->id, $oldValues, $attendance->toArray());
 
         return back()->with('success', __('ui.attendance_verified_success'));
+    }
+
+    public function bulkVerify(Request $request)
+    {
+        $request->validate([
+            'ids' => 'required|array',
+            'ids.*' => 'integer',
+        ]);
+
+        $attendances = $this->scopedQuery()
+            ->whereIn('id', $request->input('ids', []))
+            ->where('status', 'pending')
+            ->get();
+
+        $checked = json_encode(array_keys(self::CHECKLIST));
+        $count = 0;
+
+        foreach ($attendances as $attendance) {
+            $oldValues = $attendance->toArray();
+
+            $attendance->update([
+                'status' => 'valid',
+                'verified_by' => auth()->id(),
+                'verified_at' => now(),
+                'verification_checklist' => $checked,
+            ]);
+
+            \App\Models\AuditLog::log('attendance_verified', 'Attendance', $attendance->id, $oldValues, $attendance->toArray());
+            $count++;
+        }
+
+        return back()->with('success', __('ui.attendance_bulk_verified_success', ['count' => $count]));
     }
 
     public function reject(Request $request, Attendance $attendance)

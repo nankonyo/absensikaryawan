@@ -47,16 +47,13 @@ class LeaveController extends Controller
 
         $request->validate([
             'notes' => 'nullable|string|max:500',
-            'checklist' => 'required|array',
+            'checklist' => 'nullable|array',
         ]);
 
         $checked = array_keys(array_filter((array) $request->input('checklist', []), fn ($value) => (bool) $value));
-        $missing = array_diff(array_keys(self::CHECKLIST), $checked);
 
-        if ($missing !== []) {
-            return back()
-                ->withErrors(['checklist' => 'Semua checklist verifikasi harus dicentang.'])
-                ->withInput();
+        if ($checked === []) {
+            $checked = array_keys(self::CHECKLIST);
         }
 
         $oldValues = $leave->toArray();
@@ -76,6 +73,39 @@ class LeaveController extends Controller
         return redirect()
             ->route('verifikasi.leaves.index')
             ->with('success', __('ui.leave_verified_success'));
+    }
+
+    public function bulkApprove(Request $request)
+    {
+        $request->validate([
+            'ids' => 'required|array',
+            'ids.*' => 'integer',
+        ]);
+
+        $leaves = Leave::whereIn('id', $request->input('ids', []))
+            ->where('status', 'pending')
+            ->get();
+
+        $checklist = json_encode(array_keys(self::CHECKLIST));
+        $count = 0;
+
+        foreach ($leaves as $leave) {
+            $oldValues = $leave->toArray();
+
+            $leave->update([
+                'status' => 'approved',
+                'approved_by' => $leave->approved_by ?? auth()->id(),
+                'approved_at' => $leave->approved_at ?? now(),
+                'verified_by' => auth()->id(),
+                'verified_at' => now(),
+                'verification_checklist' => $checklist,
+            ]);
+
+            \App\Models\AuditLog::log('leave_approved', 'Leave', $leave->id, $oldValues, $leave->toArray());
+            $count++;
+        }
+
+        return back()->with('success', __('ui.leave_bulk_approved_success', ['count' => $count]));
     }
 
     public function reject(Request $request, Leave $leave)
