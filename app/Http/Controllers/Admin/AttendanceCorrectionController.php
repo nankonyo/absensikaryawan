@@ -51,6 +51,98 @@ class AttendanceCorrectionController extends Controller
         ]);
     }
 
+    public function manualRangeStore(Request $request)
+    {
+        $data = $request->validate([
+            'start_date' => ['required', 'date'],
+            'end_date' => ['required', 'date', 'after_or_equal:start_date'],
+            'check_in_time' => ['nullable', 'date_format:H:i'],
+            'check_out_time' => ['nullable', 'date_format:H:i'],
+            'work_mode' => ['required', 'in:WFO,WFH,WFA'],
+            'notes' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        if (empty($data['check_in_time']) && empty($data['check_out_time'])) {
+            throw ValidationException::withMessages([
+                'check_in_time' => __('ui.at_least_one_time_required'),
+            ]);
+        }
+
+        $start = Carbon::parse($data['start_date'])->startOfDay();
+        $end = Carbon::parse($data['end_date'])->startOfDay();
+
+        if ($start->diffInDays($end) > 31) {
+            throw ValidationException::withMessages([
+                'end_date' => __('ui.manual_attendance_max_range'),
+            ]);
+        }
+
+        $reason = $data['work_mode'] === 'WFO'
+            ? null
+            : AttendanceReason::firstOrCreate(
+                ['name' => $data['work_mode']],
+                ['is_active' => true]
+            );
+
+        $employees = \App\Models\User::query()
+            ->whereNull('deleted_at')
+            ->where('is_active', true)
+            ->whereHas('role', fn ($query) => $query->whereNotIn('name', ['admin', 'direksi']))
+            ->get();
+
+        $created = 0;
+        $updated = 0;
+
+        for ($date = $start->copy(); $date->lte($end); $date->addDay()) {
+            $dateString = $date->toDateString();
+
+            foreach ($employees as $employee) {
+                $attendance = Attendance::where('user_id', $employee->id)
+                    ->whereDate('date', $dateString)
+                    ->first();
+
+                $isNew = $attendance === null;
+                $currentCheckIn = $attendance?->check_in
+                    ? Carbon::parse($attendance->check_in)->format('H:i')
+                    : null;
+                $currentCheckOut = $attendance?->check_out
+                    ? Carbon::parse($attendance->check_out)->format('H:i')
+                    : null;
+
+                $this->attendanceService->saveManualAttendance(
+                    $employee,
+                    [
+                        'date' => $dateString,
+                        'check_in_time' => $currentCheckIn ?: ($data['check_in_time'] ?? null),
+                        'check_out_time' => $currentCheckOut ?: ($data['check_out_time'] ?? null),
+                        'attendance_reason_id' => $reason?->id ?? $attendance?->attendance_reason_id,
+                        'notes' => $data['notes'] ?? $attendance?->notes,
+                        'status' => 'valid',
+                        'verified_by' => auth()->id(),
+                        'verified_at' => now(),
+                        'verification_notes' => 'Tambah absen manual massal oleh admin/HRD.',
+                    ],
+                    $attendance
+                );
+
+                $isNew ? $created++ : $updated++;
+            }
+        }
+
+        \App\Models\AuditLog::log('attendance_manual_created', 'Attendance', null, null, [
+            'start_date' => $start->toDateString(),
+            'end_date' => $end->toDateString(),
+            'work_mode' => $data['work_mode'],
+            'created' => $created,
+            'updated' => $updated,
+        ]);
+
+        return back()->with('success', __('ui.manual_attendance_saved', [
+            'created' => $created,
+            'updated' => $updated,
+        ]));
+    }
+
     public function approve(Request $request, AttendanceCorrection $correction)
     {
         if (! $correction->isPending()) {

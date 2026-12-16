@@ -142,6 +142,48 @@ class AttendanceCorrectionTest extends TestCase
         $this->assertDatabaseMissing('attendances', ['user_id' => $employee->id]);
     }
 
+    public function test_admin_can_fill_manual_attendance_for_all_employees_in_a_date_range_without_face_verification(): void
+    {
+        $adminRole = Role::create(['name' => 'admin', 'display_name' => 'Admin']);
+        $staffRole = Role::create(['name' => 'staff', 'display_name' => 'Staff']);
+        $admin = User::factory()->create(['role_id' => $adminRole->id]);
+        $employeeA = User::factory()->create(['role_id' => $staffRole->id]);
+        $employeeB = User::factory()->create(['role_id' => $staffRole->id]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.attendance-corrections.index'))
+            ->assertOk()
+            ->assertSee(__('ui.add_manual_attendance'))
+            ->assertSee(__('ui.manual_attendance_all_employees'));
+
+        $this->actingAs($admin)
+            ->post(route('admin.attendance-corrections.manual'), [
+                'start_date' => '2026-12-01',
+                'end_date' => '2026-12-02',
+                'check_in_time' => '08:00',
+                'check_out_time' => '17:00',
+                'work_mode' => 'WFO',
+            ])
+            ->assertRedirect();
+
+        foreach ([$employeeA, $employeeB] as $employee) {
+            $rows = Attendance::where('user_id', $employee->id)
+                ->whereDate('date', '>=', '2026-12-01')
+                ->whereDate('date', '<=', '2026-12-02')
+                ->get();
+
+            $this->assertCount(2, $rows);
+
+            foreach ($rows as $row) {
+                $this->assertSame('valid', $row->status);
+                $this->assertNull($row->check_in_photo);
+                $this->assertNull($row->check_in_face_score);
+                $this->assertSame('08:00', \Carbon\Carbon::parse($row->check_in)->format('H:i'));
+                $this->assertSame('17:00', \Carbon\Carbon::parse($row->check_out)->format('H:i'));
+            }
+        }
+    }
+
     public function test_admin_can_add_and_edit_attendance_with_manual_date_and_times(): void
     {
         $adminRole = Role::create(['name' => 'admin', 'display_name' => 'Admin']);

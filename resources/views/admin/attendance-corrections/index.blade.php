@@ -1,14 +1,82 @@
 <x-app-layout>
-    <x-slot name="header">{{ __('ui.attendance_corrections') }}</x-slot>
+    <x-slot name="header">{{ __('ui.add_manual_attendance') }}</x-slot>
     <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-            <h2 class="text-2xl font-bold text-gray-900">{{ __('ui.forgot_attendance_reports') }}</h2>
-            <p class="mt-1 text-sm text-gray-500">{{ __('ui.forgot_attendance_admin_help') }}</p>
+            <h2 class="text-2xl font-bold text-gray-900">{{ __('ui.add_manual_attendance') }}</h2>
+            <p class="mt-1 text-sm text-gray-500">{{ __('ui.add_manual_attendance_help') }}</p>
         </div>
         <a href="{{ route('admin.attendances.index') }}"
            class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg transition">
             {{ __('ui.all_attendance_records') }}
         </a>
+    </div>
+
+    <div class="mb-6 rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <div class="mb-4">
+            <h3 class="text-lg font-bold text-gray-900">{{ __('ui.manual_attendance_all_employees') }}</h3>
+            <p class="mt-1 text-sm text-gray-500">{{ __('ui.manual_attendance_range_help') }}</p>
+        </div>
+        <form method="POST" action="{{ route('admin.attendance-corrections.manual') }}" class="space-y-4">
+            @csrf
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-gray-700">{{ __('ui.start_date') }} *</label>
+                    <input type="date" name="start_date" value="{{ old('start_date', now()->format('Y-m-d')) }}" required
+                           class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm">
+                    @error('start_date')
+                        <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-gray-700">{{ __('ui.end_date') }} *</label>
+                    <input type="date" name="end_date" value="{{ old('end_date', now()->format('Y-m-d')) }}" required
+                           class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm">
+                    @error('end_date')
+                        <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-gray-700">{{ __('ui.check_in_time') }}</label>
+                    <input type="time" name="check_in_time" value="{{ old('check_in_time', '08:00') }}"
+                           class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm">
+                    @error('check_in_time')
+                        <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-gray-700">{{ __('ui.check_out_time') }}</label>
+                    <input type="time" name="check_out_time" value="{{ old('check_out_time', '17:00') }}"
+                           class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm">
+                    @error('check_out_time')
+                        <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                    @enderror
+                </div>
+            </div>
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-gray-700">{{ __('ui.work_mode') }} *</label>
+                    <select name="work_mode" required class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm">
+                        <option value="WFO" @selected(old('work_mode', 'WFO') === 'WFO')>{{ __('ui.work_mode_wfo') }}</option>
+                        <option value="WFH" @selected(old('work_mode') === 'WFH')>{{ __('ui.work_mode_wfh') }}</option>
+                        <option value="WFA" @selected(old('work_mode') === 'WFA')>{{ __('ui.work_mode_wfa') }}</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-gray-700">{{ __('ui.notes') }}</label>
+                    <input type="text" name="notes" value="{{ old('notes') }}" maxlength="500"
+                           class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm">
+                </div>
+            </div>
+            <p class="text-xs text-gray-500">{{ __('ui.manual_attendance_no_face_help') }}</p>
+            <button type="submit" class="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">
+                {{ __('ui.save_manual_attendance') }}
+            </button>
+        </form>
+    </div>
+
+    <div class="mb-3">
+        <h3 class="text-lg font-bold text-gray-900">{{ __('ui.employee_forgot_attendance_reports') }}</h3>
+        <p class="mt-1 text-xs text-gray-500">{{ __('ui.forgot_attendance_admin_help') }}</p>
     </div>
 
     <form method="GET" action="{{ route('admin.attendance-corrections.index') }}" class="mb-4 flex flex-col sm:flex-row gap-2">

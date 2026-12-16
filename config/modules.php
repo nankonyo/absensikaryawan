@@ -65,7 +65,7 @@ return [
             ['label' => 'Dashboard', 'route' => 'modules.hrm', 'active' => ['modules.hrm'], 'roles' => ['@atasan', '@karyawan'], 'icon' => $icons['home']],
             ['type' => 'section', 'label' => 'Kehadiran & Cuti'],
             ['label' => 'Rekap Presensi', 'route' => 'admin.attendances.index', 'active' => ['admin.attendances.*'], 'roles' => ['@admin'], 'icon' => $icons['clipboard']],
-            ['label' => 'Laporan Lupa Absen', 'label_key' => 'ui.forgot_attendance_reports', 'route' => 'admin.attendance-corrections.index', 'active' => ['admin.attendance-corrections.*'], 'roles' => ['@admin'], 'icon' => $icons['clock']],
+            ['label' => 'Tambah Absen Manual', 'label_key' => 'ui.add_manual_attendance', 'route' => 'admin.attendance-corrections.index', 'active' => ['admin.attendance-corrections.*'], 'roles' => ['@admin'], 'icon' => $icons['clock']],
             ['label' => 'Presensi Tim', 'route' => 'admin.team-attendance.index', 'active' => ['admin.team-attendance.*'], 'roles' => ['@admin'], 'icon' => $icons['users']],
             ['label' => 'Verifikasi Presensi', 'route' => 'admin.attendance-verifications.index', 'active' => ['admin.attendance-verifications.*'], 'roles' => ['@admin'], 'icon' => $icons['shield']],
             ['label' => 'Persetujuan Cuti', 'route' => 'admin.leaves.index', 'active' => ['admin.leaves.*'], 'roles' => ['@admin'], 'icon' => $icons['document']],

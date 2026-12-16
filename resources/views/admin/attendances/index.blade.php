@@ -4,7 +4,7 @@
         <h2 class="text-2xl font-bold text-gray-900">{{ __('ui.attendance_records') }}</h2>
         <a href="{{ route('admin.attendance-corrections.index') }}"
            class="rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-100">
-            {{ __('ui.forgot_attendance_reports') }}
+            {{ __('ui.add_manual_attendance') }}
         </a>
     </div>
 

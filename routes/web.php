@@ -76,6 +76,7 @@ Route::middleware(['auth', 'role:direksi,admin'])->name('admin.')->group(functio
 
         // Forgot-attendance reports from employees, reviewed/edited by HRD/admin.
         Route::get('/attendance-corrections', [App\Http\Controllers\Admin\AttendanceCorrectionController::class, 'index'])->name('attendance-corrections.index');
+        Route::post('/attendance-corrections/manual', [App\Http\Controllers\Admin\AttendanceCorrectionController::class, 'manualRangeStore'])->name('attendance-corrections.manual');
         Route::post('/attendance-corrections/{correction}/approve', [App\Http\Controllers\Admin\AttendanceCorrectionController::class, 'approve'])->name('attendance-corrections.approve');
         Route::post('/attendance-corrections/{correction}/reject', [App\Http\Controllers\Admin\AttendanceCorrectionController::class, 'reject'])->name('attendance-corrections.reject');
 

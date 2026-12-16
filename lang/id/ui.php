@@ -313,6 +313,15 @@ return [
 
     // Forgot attendance / attendance corrections
     'attendance_corrections' => 'Laporan Lupa Absen',
+    'add_manual_attendance' => 'Tambah Absen Manual',
+    'add_manual_attendance_help' => 'Tambahkan absensi manual untuk semua karyawan pada rentang tanggal tertentu tanpa verifikasi wajah, atau proses laporan lupa absen karyawan.',
+    'manual_attendance_all_employees' => 'Isi Absensi Semua Karyawan',
+    'manual_attendance_range_help' => 'Pilih tanggal mulai dan tanggal selesai. Semua karyawan aktif akan dibuatkan/diperbarui absensinya pada rentang tanggal tersebut.',
+    'manual_attendance_no_face_help' => 'Absensi manual disimpan langsung dengan status valid tanpa selfie, GPS, maupun verifikasi wajah. Data absensi yang sudah ada tidak ditimpa waktunya.',
+    'manual_attendance_max_range' => 'Rentang tanggal maksimal 32 hari.',
+    'manual_attendance_saved' => 'Absensi manual disimpan. :created dibuat, :updated diperbarui.',
+    'save_manual_attendance' => 'Simpan Absensi Manual',
+    'employee_forgot_attendance_reports' => 'Laporan Lupa Absen Karyawan',
     'forgot_attendance_reports' => 'Laporan Lupa Absen',
     'forgot_attendance_report' => 'Lapor Lupa Absen',
     'forgot_attendance_reports_help' => 'Laporkan absensi yang terlewat agar HRD/admin dapat membantu mengoreksi data kehadiran Anda.',

@@ -42,6 +42,18 @@
                 <a href="{{ route('internal.email-logs.index') }}" class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600">Riwayat Email</a>
             </div>
         </div>
+
+        <div class="ia-card p-5">
+            <h2 class="font-bold text-slate-800">Update Schema Database</h2>
+            <p class="text-xs text-slate-500">Sinkronkan struktur tabel database terbaru lalu jalankan migration. Jalankan saat ada perubahan skema.</p>
+            <div class="mt-3 flex flex-wrap gap-2">
+                <a href="{{ route('updating-schema.index') }}" target="_blank" rel="noopener"
+                   onclick="return confirm('Jalankan update schema database sekarang?')"
+                   class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white">
+                    <i class="fa-solid fa-database mr-1"></i>Update Schema
+                </a>
+            </div>
+        </div>
     </div>
 </div>
 

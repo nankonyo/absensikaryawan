@@ -313,6 +313,15 @@ return [
 
     // Forgot attendance / attendance corrections
     'attendance_corrections' => 'Forgot Attendance Reports',
+    'add_manual_attendance' => 'Add Manual Attendance',
+    'add_manual_attendance_help' => 'Add manual attendance for all employees over a date range without face verification, or process employee forgot-attendance reports.',
+    'manual_attendance_all_employees' => 'Fill Attendance for All Employees',
+    'manual_attendance_range_help' => 'Select a start date and end date. Attendance will be created/updated for all active employees across that date range.',
+    'manual_attendance_no_face_help' => 'Manual attendance is saved directly with valid status without selfie, GPS, or face verification. Existing attendance times are preserved.',
+    'manual_attendance_max_range' => 'The date range can be at most 32 days.',
+    'manual_attendance_saved' => 'Manual attendance saved. :created created, :updated updated.',
+    'save_manual_attendance' => 'Save Manual Attendance',
+    'employee_forgot_attendance_reports' => 'Employee Forgot Attendance Reports',
     'forgot_attendance_reports' => 'Forgot Attendance Reports',
     'forgot_attendance_report' => 'Report Forgotten Attendance',
     'forgot_attendance_reports_help' => 'Report missed attendance so HRD/admin can help correct your attendance records.',
