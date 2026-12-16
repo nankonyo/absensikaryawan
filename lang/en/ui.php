@@ -402,6 +402,9 @@ return [
     'attachment_required_for_type' => 'An attachment is required for this leave type.',
     'reason_required_for_type' => 'A reason is required for this leave type.',
     'leave_quota_exceeded' => 'Remaining quota is not enough. :remaining of :quota days left.',
+    'annual_leave_remaining' => 'Annual Leave Remaining',
+    'annual_leave_quota_summary' => 'Year :year • used :used of :entitlement days',
+    'annual_leave_carry_in' => 'Includes carry-over from previous years: :days days',
 
     // Employment contract
     'employment_status' => 'Employment Status',

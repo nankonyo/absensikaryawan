@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">{{ __('ui.supervisor_dashboard') }}</x-slot>
     <!-- Statistics Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-6">
         <!-- Total Team -->
         <div class="bg-white rounded-lg shadow p-6">
             <div class="flex items-center justify-between">
@@ -64,6 +64,16 @@
                     </svg>
                 </div>
             </div>
+        </div>
+
+        <!-- Annual Leave Balance -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <h3 class="text-sm font-medium text-gray-500 mb-4">{{ __('ui.annual_leave_remaining') }}</h3>
+            <p class="text-2xl font-bold text-emerald-600">{{ __('ui.days', ['count' => $leaveQuota['remaining']]) }}</p>
+            <p class="text-sm text-gray-500 mt-1">{{ __('ui.annual_leave_quota_summary', ['year' => $leaveQuota['year'], 'used' => $leaveQuota['used'], 'entitlement' => $leaveQuota['entitlement']]) }}</p>
+            @if($leaveQuota['carry_in'] > 0)
+                <p class="text-xs text-gray-400 mt-1">{{ __('ui.annual_leave_carry_in', ['days' => $leaveQuota['carry_in']]) }}</p>
+            @endif
         </div>
     </div>
 

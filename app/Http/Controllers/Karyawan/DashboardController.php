@@ -5,10 +5,13 @@ namespace App\Http\Controllers\Karyawan;
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\Leave;
+use App\Services\LeaveQuotaService;
 use Carbon\Carbon;
 
 class DashboardController extends Controller
 {
+    public function __construct(protected LeaveQuotaService $leaveQuotaService) {}
+
     public function index()
     {
         $user = auth()->user();
@@ -50,11 +53,14 @@ class DashboardController extends Controller
             ->take(7)
             ->get();
 
+        $leaveQuota = $this->leaveQuotaService->summary($user);
+
         return view('karyawan.dashboard', compact(
             'todayAttendance',
             'monthlyStats',
             'pendingLeaves',
-            'recentAttendances'
+            'recentAttendances',
+            'leaveQuota'
         ));
     }
 }

@@ -12,6 +12,13 @@
                 @csrf
                 @method('PUT')
 
+                @isset($leaveQuota)
+                    <div class="mb-6 rounded-lg border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-800">
+                        <p class="font-semibold">{{ __('ui.annual_leave_remaining') }} {{ $leaveQuota['year'] }}: {{ __('ui.days', ['count' => $leaveQuota['remaining']]) }}</p>
+                        <p class="mt-0.5 text-xs text-blue-700">{{ __('ui.annual_leave_quota_summary', ['year' => $leaveQuota['year'], 'used' => $leaveQuota['used'], 'entitlement' => $leaveQuota['entitlement']]) }}@if($leaveQuota['carry_in'] > 0) • {{ __('ui.annual_leave_carry_in', ['days' => $leaveQuota['carry_in']]) }}@endif</p>
+                    </div>
+                @endisset
+
                 <div class="space-y-6">
                     <!-- Date Range -->
                     <div class="grid grid-cols-2 gap-4">

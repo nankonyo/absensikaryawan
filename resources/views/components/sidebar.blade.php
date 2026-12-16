@@ -70,7 +70,7 @@
             </svg>
         </button>
 
-        <nav class="space-y-1">
+        <nav class="space-y-1" @click="if ($event.target.closest('a')) sidebarOpen = false">
             @if($isOverview)
                 @if($user->isAdmin())
                     @include('layouts.sidebar.admin')
@@ -140,7 +140,7 @@
                         <p class="px-2 pb-2 text-[10px] font-bold uppercase tracking-wider text-gray-400">Ringkasan</p>
                         <a href="{{ route('dashboard') }}"
                            data-no-spa
-                           @click="moduleOpen = false"
+                           @click="moduleOpen = false; sidebarOpen = false"
                            class="group flex items-start gap-3 rounded-2xl border p-2.5 transition
                                   {{ $isOverview ? 'border-blue-300 bg-blue-50/70' : 'border-gray-100 bg-white hover:border-blue-200 hover:bg-blue-50/30' }}">
                             <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-white shadow-sm">
@@ -168,7 +168,7 @@
                                     @php($isActive = $key === $activeKey)
                                     <a href="{{ \App\Support\Module::url($key) }}"
                                        data-no-spa
-                                       @click="moduleOpen = false"
+                                       @click="moduleOpen = false; sidebarOpen = false"
                                        class="group flex items-start gap-3 rounded-2xl border p-2.5 transition
                                               {{ $isActive ? 'border-blue-300 bg-blue-50/70' : 'border-gray-100 bg-white hover:border-blue-200 hover:bg-blue-50/30' }}">
                                         <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-sm"

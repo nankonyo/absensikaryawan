@@ -12,7 +12,7 @@ class ModuleController extends Controller
         $user = $request->user();
 
         if ($user->isAdmin()) {
-            return redirect()->route('admin.attendances.index');
+            return redirect()->route('admin.hrm.dashboard');
         }
 
         if ($user->isAtasan()) {

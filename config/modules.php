@@ -61,7 +61,8 @@ return [
         'available' => true,
         'prd' => null,
         'menu' => [
-            ['label' => 'Dashboard', 'route' => 'modules.hrm', 'active' => ['modules.hrm'], 'roles' => ['@admin', '@atasan', '@karyawan'], 'icon' => $icons['home']],
+            ['label' => 'Dashboard', 'route' => 'admin.hrm.dashboard', 'active' => ['admin.hrm.dashboard'], 'roles' => ['@admin'], 'icon' => $icons['home']],
+            ['label' => 'Dashboard', 'route' => 'modules.hrm', 'active' => ['modules.hrm'], 'roles' => ['@atasan', '@karyawan'], 'icon' => $icons['home']],
             ['type' => 'section', 'label' => 'Kehadiran & Cuti'],
             ['label' => 'Rekap Presensi', 'route' => 'admin.attendances.index', 'active' => ['admin.attendances.*'], 'roles' => ['@admin'], 'icon' => $icons['clipboard']],
             ['label' => 'Presensi Tim', 'route' => 'admin.team-attendance.index', 'active' => ['admin.team-attendance.*'], 'roles' => ['@admin'], 'icon' => $icons['users']],

@@ -402,6 +402,9 @@ return [
     'attachment_required_for_type' => 'Lampiran wajib diunggah untuk jenis cuti ini.',
     'reason_required_for_type' => 'Alasan wajib diisi untuk jenis cuti ini.',
     'leave_quota_exceeded' => 'Sisa kuota tidak cukup. Sisa :remaining dari :quota hari.',
+    'annual_leave_remaining' => 'Sisa Cuti Tahunan',
+    'annual_leave_quota_summary' => 'Tahun :year • terpakai :used dari :entitlement hari',
+    'annual_leave_carry_in' => 'Termasuk akumulasi tahun sebelumnya: :days hari',
 
     // Employment contract
     'employment_status' => 'Status Karyawan',

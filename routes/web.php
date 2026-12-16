@@ -62,6 +62,7 @@ Route::middleware(['auth', 'manage-users'])->name('admin.')->group(function () {
 // Admin routes (General Setting + HRM admin)
 Route::middleware(['auth', 'role:direksi,admin'])->name('admin.')->group(function () {
     Route::get('/admin/dashboard', [App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/hrm/admin/dashboard', [App\Http\Controllers\Admin\DashboardController::class, 'hrm'])->name('hrm.dashboard');
 
     // ================= HRM =================
     Route::prefix('hrm/admin')->group(function () {

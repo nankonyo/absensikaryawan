@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Karyawan;
 use App\Http\Controllers\Controller;
 use App\Models\Leave;
 use App\Models\LeaveType;
-use App\Models\Setting;
+use App\Services\LeaveQuotaService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
@@ -14,6 +14,8 @@ use Illuminate\Validation\ValidationException;
 
 class LeaveController extends Controller
 {
+    public function __construct(protected LeaveQuotaService $leaveQuotaService) {}
+
     public function index()
     {
         $leaves = Leave::where('user_id', auth()->id())
@@ -27,6 +29,7 @@ class LeaveController extends Controller
     {
         return view('karyawan.leave.create', [
             'leaveTypes' => LeaveType::where('is_active', true)->orderBy('name')->get(),
+            'leaveQuota' => $this->leaveQuotaService->summary(auth()->user()),
         ]);
     }
 
@@ -93,6 +96,7 @@ class LeaveController extends Controller
 
         return view('karyawan.leave.edit', compact('leave') + [
             'leaveTypes' => LeaveType::where('is_active', true)->orderBy('name')->get(),
+            'leaveQuota' => $this->leaveQuotaService->summary(auth()->user(), $leave->start_date->year, $leave->id),
         ]);
     }
 
@@ -161,19 +165,13 @@ class LeaveController extends Controller
         }
 
         if ($type->deducts_quota) {
-            $quota = (int) Setting::get('annual_leave_quota', 12);
+            $year = Carbon::parse($request->start_date)->year;
+            $summary = $this->leaveQuotaService->summary(auth()->user(), $year, $leave?->id);
 
-            $used = Leave::where('user_id', auth()->id())
-                ->where('leave_type_id', $type->id)
-                ->whereIn('status', ['pending', 'approved'])
-                ->whereYear('start_date', Carbon::parse($request->start_date)->year)
-                ->when($leave, fn ($query) => $query->where('id', '!=', $leave->id))
-                ->sum('days');
-
-            if ($used + $days > $quota) {
+            if ($days > $summary['remaining']) {
                 $errors['leave_type_id'] = __('ui.leave_quota_exceeded', [
-                    'remaining' => max(0, $quota - $used),
-                    'quota' => $quota,
+                    'remaining' => $summary['remaining'],
+                    'quota' => $summary['entitlement'],
                 ]);
             }
         }

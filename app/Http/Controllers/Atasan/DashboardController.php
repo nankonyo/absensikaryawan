@@ -6,10 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\Leave;
 use App\Models\User;
+use App\Services\LeaveQuotaService;
 use Carbon\Carbon;
 
 class DashboardController extends Controller
 {
+    public function __construct(protected LeaveQuotaService $leaveQuotaService) {}
+
     public function index()
     {
         $user = auth()->user();
@@ -47,13 +50,16 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
+        $leaveQuota = $this->leaveQuotaService->summary($user);
+
         return view('atasan.dashboard', compact(
             'subordinates',
             'groupedTeam',
             'pendingLeaves',
             'teamStats',
             'todayAttendances',
-            'recentLeaves'
+            'recentLeaves',
+            'leaveQuota'
         ));
     }
 }

@@ -88,4 +88,34 @@ class test_attendance_hrm_fixes extends TestCase
         $this->assertStringNotContainsString("\$workMode !== 'WFH'", $service);
         $this->assertStringContainsString("'status' => 'pending',", $service);
     }
+
+    public function test_history_action_is_single_view_button(): void
+    {
+        $view = $this->read('resources/views/karyawan/attendance/history.blade.php');
+
+        $this->assertStringContainsString("route('karyawan.attendance.show', \$attendance)", $view);
+        $this->assertStringContainsString("__('ui.view')", $view);
+        $this->assertStringNotContainsString('x-data="{ open: false', $view);
+        $this->assertStringNotContainsString('x-show="open"', $view);
+    }
+
+    public function test_sidebar_closes_offcanvas_after_menu_click(): void
+    {
+        $sidebar = $this->read('resources/views/components/sidebar.blade.php');
+
+        $this->assertStringContainsString("@click=\"if (\$event.target.closest('a')) sidebarOpen = false\"", $sidebar);
+        $this->assertStringContainsString('@click="moduleOpen = false; sidebarOpen = false"', $sidebar);
+    }
+
+    public function test_sidebar_dashboard_only_active_on_its_own_route(): void
+    {
+        $nav = $this->read('resources/views/components/nav-link.blade.php');
+        $spa = $this->read('public/js/alpine-spa.js');
+        $modules = $this->read('config/modules.php');
+
+        $this->assertStringContainsString('$store.spa.isActive(\'{{ $href }}\', {{ $exactFlag }})', $nav);
+        $this->assertStringContainsString('isActive(url, exact = false)', $spa);
+        $this->assertStringContainsString("'route' => 'admin.hrm.dashboard'", $modules);
+        $this->assertStringNotContainsString("'route' => 'modules.hrm', 'active' => ['modules.hrm', 'admin.hrm.dashboard']", $modules);
+    }
 }

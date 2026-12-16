@@ -46,6 +46,16 @@
             <p class="text-2xl font-bold text-gray-900">{{ $pendingLeaves }}</p>
             <p class="text-sm text-gray-500 mt-1">{{ __('ui.requests') }}</p>
         </div>
+
+        <!-- Annual Leave Balance -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <h3 class="text-sm font-medium text-gray-500 mb-4">{{ __('ui.annual_leave_remaining') }}</h3>
+            <p class="text-2xl font-bold text-emerald-600">{{ __('ui.days', ['count' => $leaveQuota['remaining']]) }}</p>
+            <p class="text-sm text-gray-500 mt-1">{{ __('ui.annual_leave_quota_summary', ['year' => $leaveQuota['year'], 'used' => $leaveQuota['used'], 'entitlement' => $leaveQuota['entitlement']]) }}</p>
+            @if($leaveQuota['carry_in'] > 0)
+                <p class="text-xs text-gray-400 mt-1">{{ __('ui.annual_leave_carry_in', ['days' => $leaveQuota['carry_in']]) }}</p>
+            @endif
+        </div>
     </div>
 
     <!-- Recent Attendance -->

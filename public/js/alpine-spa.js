@@ -23,11 +23,15 @@
             loading: false,
             currentUrl: window.location.pathname,
 
-            isActive(url) {
+            isActive(url, exact = false) {
                 try {
                     const normalize = (path) => path.replace(/\/+$/, '') || '/';
                     const target = normalize(new URL(url, window.location.origin).pathname);
                     const current = normalize(this.currentUrl);
+
+                    if (exact) {
+                        return current === target;
+                    }
 
                     return current === target
                         || (target !== '/' && current.startsWith(target + '/'));
