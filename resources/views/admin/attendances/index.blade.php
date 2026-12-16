@@ -56,7 +56,8 @@
         :headers="[
             __('ui.employee'),
             __('ui.date'),
-            __('ui.work_mode'),
+            __('ui.reason'),
+            __('ui.notes'),
             __('ui.check_in'),
             __('ui.check_out'),
             __('ui.status'),
@@ -72,8 +73,15 @@
                 <td data-label="{{ __('ui.date') }}" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     {{ $attendance->date->format('d/m/Y') }}
                 </td>
-                <td data-label="{{ __('ui.work_mode') }}" class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-700">
-                    {{ $attendance->modeLabel() }}
+                <td data-label="{{ __('ui.reason') }}" class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-700">
+                    {{ $attendance->attendanceReason?->name ?? '-' }}
+                </td>
+                <td data-label="{{ __('ui.notes') }}" class="px-6 py-4 text-sm text-gray-500">
+                    @if($attendance->notes)
+                        <span class="whitespace-pre-line">{{ $attendance->notes }}</span>
+                    @else
+                        -
+                    @endif
                 </td>
                 <td data-label="{{ __('ui.check_in') }}" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     {{ $attendance->check_in ? \Carbon\Carbon::parse($attendance->check_in)->format('H:i') : '-' }}
@@ -199,7 +207,7 @@
                 @csrf
                 @method('PUT')
                 <div>
-                    <label class="mb-1 block text-sm font-medium text-gray-700">Mode / Alasan Kehadiran</label>
+                    <label class="mb-1 block text-sm font-medium text-gray-700">Alasan Kehadiran</label>
                     <select name="attendance_reason_id" x-model="editReasonId" required class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm">
                         <option value="">Pilih alasan kehadiran...</option>
                         @foreach ($reasons as $reason)

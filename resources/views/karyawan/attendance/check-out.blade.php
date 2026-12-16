@@ -5,5 +5,6 @@
         :action="route('karyawan.attendance.check-out.submit')"
         accent="red"
         :label="__('ui.check_out_badge')"
+        :work-mode="$workMode"
     />
 </x-app-layout>

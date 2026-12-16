@@ -62,9 +62,13 @@
                             <tr>
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <div class="flex items-center">
-                                        <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-semibold">
-                                            {{ substr($member->name, 0, 1) }}
-                                        </div>
+                                        @if($member->avatar_url)
+                                            <img src="{{ $member->avatar_url }}" alt="{{ $member->name }}" class="w-10 h-10 rounded-full object-cover">
+                                        @else
+                                            <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-semibold">
+                                                {{ substr($member->name, 0, 1) }}
+                                            </div>
+                                        @endif
                                         <div class="ml-3">
                                             <p class="text-sm font-medium text-gray-900">{{ $member->name }}</p>
                                             <p class="text-xs text-gray-500">

@@ -47,7 +47,9 @@ class AttendanceController extends Controller
     {
         $this->ensureCanAttend();
 
-        return view('karyawan.attendance.check-in');
+        $workMode = $this->attendanceService->workMode(auth()->user(), Carbon::today());
+
+        return view('karyawan.attendance.check-in', compact('workMode'));
     }
 
     public function checkIn(Request $request)
@@ -92,7 +94,9 @@ class AttendanceController extends Controller
                 ->with('error', __('ui.already_checked_out'));
         }
 
-        return view('karyawan.attendance.check-out', compact('todayAttendance'));
+        $workMode = $this->attendanceService->workMode($user, Carbon::today());
+
+        return view('karyawan.attendance.check-out', compact('todayAttendance', 'workMode'));
     }
 
     public function checkOut(Request $request)

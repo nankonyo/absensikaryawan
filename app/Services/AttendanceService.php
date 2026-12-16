@@ -48,9 +48,19 @@ class AttendanceService
 
         $verification = $this->resolveVerification($user, $gpsValidation, $data, $existing);
 
-        if ($workMode !== 'WFO' && empty($verification['reason_id']) && ($verification['status'] ?? null) === 'valid') {
+        // WFH/WFA langsung valid tanpa menunggu approval, tetap memilih alasan & verifikasi wajah.
+        if ($workMode !== 'WFO') {
+            $verification['status'] = 'valid';
+            $verification['reason_id'] = null;
+        }
+
+        if ($workMode !== 'WFO' && ($verification['status'] ?? null) === 'valid') {
+            $selectedReason = ! empty($data['attendance_reason_id'])
+                ? AttendanceReason::whereKey($data['attendance_reason_id'])->where('is_active', true)->first()
+                : null;
             $modeReason = AttendanceReason::firstOrCreate(['name' => $workMode], ['is_active' => true]);
-            $verification['reason_id'] = $modeReason->id;
+            $verification['reason_id'] = $selectedReason?->id ?? $verification['reason_id'] ?? $modeReason->id;
+            $verification['notes'] = $data['notes'] ?? null;
         }
 
         if (isset($verification['error'])) {
@@ -155,9 +165,19 @@ class AttendanceService
 
         $verification = $this->resolveVerification($user, $gpsValidation, $data, $attendance);
 
-        if ($workMode !== 'WFO' && empty($verification['reason_id']) && ($verification['status'] ?? null) === 'valid') {
+        // WFH/WFA langsung valid tanpa menunggu approval, tetap memilih alasan & verifikasi wajah.
+        if ($workMode !== 'WFO') {
+            $verification['status'] = 'valid';
+            $verification['reason_id'] = null;
+        }
+
+        if ($workMode !== 'WFO' && ($verification['status'] ?? null) === 'valid') {
+            $selectedReason = ! empty($data['attendance_reason_id'])
+                ? AttendanceReason::whereKey($data['attendance_reason_id'])->where('is_active', true)->first()
+                : null;
             $modeReason = AttendanceReason::firstOrCreate(['name' => $workMode], ['is_active' => true]);
-            $verification['reason_id'] = $modeReason->id;
+            $verification['reason_id'] = $selectedReason?->id ?? $verification['reason_id'] ?? $modeReason->id;
+            $verification['notes'] = $data['notes'] ?? null;
         }
 
         if (isset($verification['error'])) {
@@ -173,8 +193,11 @@ class AttendanceService
         $faceScore = null;
 
         // Verifikasi wajah dilakukan di server (InsightFace). Skor dari
-        // client tidak dipakai untuk keputusan akhir.
-        if ($this->faceService->isEnabled() && empty($data['skip_face_verification'])) {
+        // client tidak dipakai untuk keputusan akhir. WFO wajib verifikasi;
+        // WFH/WFA juga verifikasi wajah saat submit.
+        $faceRequired = $workMode === 'WFO' || empty($data['skip_face_verification']);
+
+        if ($this->faceService->isEnabled() && $faceRequired) {
             $faceVerification = app(FaceVerificationService::class)->verify($user, $data['photo_data'] ?? null);
 
             if (! $faceVerification['success']) {

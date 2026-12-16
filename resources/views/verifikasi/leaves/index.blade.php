@@ -43,8 +43,7 @@
                     @endif
                 </td>
                 <td data-label="{{ __('ui.employee') }}" class="px-6 py-4 whitespace-nowrap">
-                    <div class="text-sm font-medium text-gray-900">{{ $leave->user->name }}</div>
-                    <div class="text-xs text-gray-500">{{ $leave->user->employee_id }}</div>
+                    <x-employee-cell :user="$leave->user" />
                 </td>
                 <td data-label="{{ __('ui.period') }}" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     {{ $leave->start_date->format('d/m/Y') }} - {{ $leave->end_date->format('d/m/Y') }}

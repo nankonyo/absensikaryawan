@@ -25,7 +25,12 @@
 
             isActive(url) {
                 try {
-                    return this.currentUrl === new URL(url, window.location.origin).pathname;
+                    const normalize = (path) => path.replace(/\/+$/, '') || '/';
+                    const target = normalize(new URL(url, window.location.origin).pathname);
+                    const current = normalize(this.currentUrl);
+
+                    return current === target
+                        || (target !== '/' && current.startsWith(target + '/'));
                 } catch (error) {
                     return false;
                 }

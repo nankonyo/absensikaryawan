@@ -2,14 +2,15 @@
     'action',
     'accent' => 'green',
     'label' => '',
+    'workMode' => null,
 ])
 
 @php
     $ring = $accent === 'red' ? 'border-[#DC2626]' : 'border-[#16A34A]';
     $button = $accent === 'red' ? 'bg-red-600 hover:bg-red-700' : 'bg-green-600 hover:bg-green-700';
-    $attendanceReasons = \App\Models\AttendanceReason::where('is_active', true)->orderBy('id')->get();
+    $attendanceReasons = \App\Models\AttendanceReason::where('is_active', true)->where('name', '!=', 'WFO')->orderBy('id')->get();
     $office = app(\App\Services\GpsValidationService::class)->getActiveOffice();
-    $workMode = auth()->user()->work_mode;
+    $workMode = $workMode ?? auth()->user()->work_mode;
     $officeData = $office ? [
         'latitude' => (float) $office->latitude,
         'longitude' => (float) $office->longitude,
@@ -21,12 +22,16 @@
     <div class="relative h-full w-full overflow-hidden">
         <!-- Camera full-screen: covers navbar & sidebar -->
         <div class="camera-frame absolute inset-0">
+            <!-- Preview dicerminkan seperti cermin agar gerakan terasa natural; foto yang disimpan tetap orientasi asli.
+                 Cermin WAJIB lewat -scale-x-100 (satu daftar transform dengan translate). Properti CSS `scale`
+                 diterapkan di luar transform, sehingga translate -50% ikut terbalik dan video bergeser keluar
+                 layar sehingga tampak hitam. -->
             <video x-ref="video" autoplay playsinline muted
                    x-show="!isIos && !captured"
-                   class="absolute left-1/2 top-1/2 h-[min(82vw,62vh)] w-[min(82vw,62vh)] -translate-x-1/2 -translate-y-1/2 rounded-full object-cover"></video>
+                   class="absolute left-1/2 top-1/2 h-[min(82vw,62vh)] w-[min(82vw,62vh)] -translate-x-1/2 -translate-y-1/2 -scale-x-100 rounded-full object-cover"></video>
 
             <img x-ref="preview" x-show="!isIos && captured" x-cloak
-                 class="absolute left-1/2 top-1/2 h-[min(82vw,62vh)] w-[min(82vw,62vh)] -translate-x-1/2 -translate-y-1/2 rounded-full object-cover" alt="{{ __('ui.selfie_photo') }}">
+                 class="absolute left-1/2 top-1/2 h-[min(82vw,62vh)] w-[min(82vw,62vh)] -translate-x-1/2 -translate-y-1/2 -scale-x-100 rounded-full object-cover" alt="{{ __('ui.selfie_photo') }}">
 
             <!-- Transparent badge: Masuk / Keluar -->
             <span class="absolute right-3 top-3 z-10 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-white backdrop-blur-sm">
@@ -630,7 +635,10 @@
                         position.coords.longitude
                     );
 
-                    if (WORK_MODE === 'WFO' && OFFICE && distance !== null && distance > OFFICE.radius) {
+                    const nonOfficeMode = WORK_MODE === 'WFH' || WORK_MODE === 'WFA';
+                    const outsideOfficeZone = WORK_MODE === 'WFO' && OFFICE && distance !== null && distance > OFFICE.radius;
+
+                    if (nonOfficeMode || outsideOfficeZone) {
                         this.pendingPosition = position;
                         this.busy = false;
                         this.needsReason = true;

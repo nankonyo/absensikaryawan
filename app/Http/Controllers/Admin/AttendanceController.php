@@ -67,7 +67,7 @@ class AttendanceController extends Controller
             $reason = AttendanceReason::whereKey($data['attendance_reason_id'])->where('is_active', true)->first();
         }
 
-        if (! $reason && ! empty($data['work_mode'])) {
+        if (! $reason && ! empty($data['work_mode']) && $data['work_mode'] !== 'WFO') {
             $reason = AttendanceReason::firstOrCreate(
                 ['name' => $data['work_mode']],
                 ['is_active' => true]
@@ -105,10 +105,12 @@ class AttendanceController extends Controller
             'work_mode' => ['required', 'in:WFO,WFH,WFA'],
         ]);
 
-        $reason = AttendanceReason::firstOrCreate(
-            ['name' => $data['work_mode']],
-            ['is_active' => true]
-        );
+        $reason = $data['work_mode'] === 'WFO'
+            ? null
+            : AttendanceReason::firstOrCreate(
+                ['name' => $data['work_mode']],
+                ['is_active' => true]
+            );
 
         $date = Carbon::parse($data['date'])->toDateString();
         $checkInTime = Carbon::createFromFormat('H:i', (string) Setting::get('work_start_time', '08:00'))->format('H:i:s');
@@ -129,7 +131,7 @@ class AttendanceController extends Controller
 
             $isNew = ! $attendance->exists;
 
-            $attendance->attendance_reason_id = $reason->id;
+            $attendance->attendance_reason_id = $reason?->id;
             $attendance->status = 'valid';
             $attendance->verified_by = auth()->id();
             $attendance->verified_at = now();

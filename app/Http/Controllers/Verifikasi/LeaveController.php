@@ -20,7 +20,7 @@ class LeaveController extends Controller
         $status = $request->query('status', 'pending');
         $status = in_array($status, ['pending', 'approved', 'rejected'], true) ? $status : 'pending';
 
-        $leaves = Leave::with('user', 'approver', 'verifier')
+        $leaves = Leave::with('user.department', 'approver', 'verifier')
             ->where('status', $status)
             ->orderBy('created_at', 'desc')
             ->paginate(15)
