@@ -235,13 +235,18 @@
                     return;
                 }
 
-                // Warm up models + avatar descriptor and GPS while the user aims the camera.
-                await this.startCamera();
-                this.startPositionWatch();
-                this.startFaceAutoCapture();
-
                 this._onResize = () => this.fitGuide();
                 window.addEventListener('resize', this._onResize);
+
+                // Muat model detektor paralel dengan kamera & GPS supaya tidak menunggu berurutan.
+                if (window.FaceMatch) {
+                    window.FaceMatch.loadDetector().catch(() => {});
+                }
+
+                const cameraReady = this.startCamera();
+                this.startPositionWatch();
+                this.startFaceAutoCapture();
+                await cameraReady;
             },
 
             detectIos() {
@@ -389,9 +394,9 @@
                 const stillCurrent = () => generation === this.detectGeneration
                     && !this.isDestroyed && !this.captured && !this.busy && !this.needsReason;
 
-                // Tunggu library + model deteksi wajah siap.
+                // Tunggu library + model deteksi wajah siap (maks 5 detik, jangan menggantung).
                 const startedAt = Date.now();
-                while (stillCurrent() && !(window.FaceMatch && window.faceapi) && Date.now() - startedAt < 15000) {
+                while (stillCurrent() && !(window.FaceMatch && window.faceapi) && Date.now() - startedAt < 5000) {
                     await new Promise(resolve => setTimeout(resolve, 120));
                 }
 
@@ -406,13 +411,13 @@
                         if (stillCurrent()) {
                             this.capture();
                         }
-                    }, 2500);
+                    }, 1000);
 
                     return;
                 }
 
                 try {
-                    await window.FaceMatch.loadDetector();
+                    await this.withTimeout(window.FaceMatch.loadDetector(), 5000, 'detector timeout');
                 } catch (error) {
                     if (!stillCurrent()) {
                         return;
@@ -423,7 +428,7 @@
                         if (stillCurrent()) {
                             this.capture();
                         }
-                    }, 2500);
+                    }, 1000);
 
                     return;
                 }
@@ -446,7 +451,7 @@
                     let face = null;
 
                     try {
-                        face = await window.FaceMatch.detect(video);
+                        face = await this.withTimeout(window.FaceMatch.detect(video), 2500, 'detect timeout');
                     } catch (error) {
                         face = null;
                     }
@@ -464,14 +469,14 @@
 
                     // Deteksi tidak kunjung menemukan wajah (kamera/lingkungan bermasalah):
                     // tetap lanjut ambil foto agar alur absensi tidak macet.
-                    if (!centered && this.faceSeen === 0 && Date.now() - detectStartedAt > 15000) {
+                    if (!centered && this.faceSeen === 0 && Date.now() - detectStartedAt > 6000) {
                         this.stopFaceAutoCapture();
                         this.fallbackMode = true;
                         this.detectTimer = setTimeout(() => {
                             if (stillCurrent()) {
                                 this.capture();
                             }
-                        }, 1200);
+                        }, 1000);
 
                         return;
                     }

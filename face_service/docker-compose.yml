@@ -9,6 +9,8 @@ services:
     environment:
       FACE_MODEL: buffalo_s
       FACE_THRESHOLD: "0.40"
+      FACE_DET_SIZE: "480"
+      OMP_NUM_THREADS: "2"
       HOME: /root
     volumes:
       - /home/www/.insightface:/root/.insightface:ro

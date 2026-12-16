@@ -51,4 +51,19 @@ class test_attendance_camera_mirror extends TestCase
         $this->assertStringNotContainsString('scale(-1', $match[1], 'foto tersimpan tidak boleh ikut dicerminkan');
         $this->assertStringNotContainsString('scale(1', $match[1], 'foto tersimpan tidak boleh ikut dicerminkan');
     }
+
+    public function test_face_detection_warmup_tidak_menggantung_lama(): void
+    {
+        $html = $this->component();
+        $cdn = file_get_contents(__DIR__ . '/../public/cdn/face-match.js');
+
+        $this->assertStringContainsString('const cameraReady = this.startCamera();', $html, 'kamera & detektor harus jalan paralel');
+        $this->assertStringContainsString('this.startFaceAutoCapture();', $html);
+        $this->assertStringContainsString("await this.withTimeout(window.FaceMatch.loadDetector(), 5000, 'detector timeout')", $html);
+        $this->assertStringContainsString("await this.withTimeout(window.FaceMatch.detect(video), 2500, 'detect timeout')", $html);
+        $this->assertStringContainsString('Date.now() - startedAt < 5000', $html);
+        $this->assertStringContainsString('Date.now() - detectStartedAt > 6000', $html);
+        $this->assertStringContainsString('inputSize: 320', $cdn);
+        $this->assertStringNotContainsString('options(416)', $cdn);
+    }
 }

@@ -43,7 +43,8 @@ class FaceVerificationService
         $timeout = (int) config('services.face_service.timeout', 5);
 
         try {
-            $response = Http::timeout($timeout)
+            $response = Http::connectTimeout(2)
+                ->timeout($timeout)
                 ->acceptJson()
                 ->post($baseUrl.'/verify', [
                     'image_base64' => $photoData,

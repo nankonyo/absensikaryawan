@@ -160,17 +160,12 @@ async function compare(referenceUrl, liveSource) {
 async function detect(input) {
     await loadDetector();
 
-    const options = (inputSize) => new faceapi.TinyFaceDetectorOptions({
-        inputSize,
+    // Satu inference 320: cukup akurat untuk wajah di lingkaran dan jauh lebih
+    // ringan daripada mencoba 224 lalu 416 berulang tiap frame di HP.
+    const result = await faceapi.detectSingleFace(input, new faceapi.TinyFaceDetectorOptions({
+        inputSize: 320,
         scoreThreshold: 0.4,
-    });
-
-    // 320 cepat untuk wajah normal; 416 hanya fallback jika wajah kecil/jauh.
-    let result = await faceapi.detectSingleFace(input, options(224));
-
-    if (!result) {
-        result = await faceapi.detectSingleFace(input, options(416));
-    }
+    }));
 
     return result ? { box: result.box, score: result.score } : null;
 }

@@ -13,7 +13,7 @@ from pydantic import BaseModel
 
 MODEL_NAME = os.getenv("FACE_MODEL", "buffalo_s")
 DEFAULT_THRESHOLD = float(os.getenv("FACE_THRESHOLD", "0.45"))
-DET_SIZE = int(os.getenv("FACE_DET_SIZE", "640"))
+DET_SIZE = int(os.getenv("FACE_DET_SIZE", "480"))
 MAX_CACHE = int(os.getenv("FACE_CACHE", "512"))
 
 app = FastAPI(title="Absensi Face Service", version="1.0.0")
