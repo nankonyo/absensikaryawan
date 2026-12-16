@@ -18,6 +18,21 @@
         </div>
         <form method="POST" action="{{ route('admin.attendance-corrections.manual') }}" class="space-y-4">
             @csrf
+            <div>
+                <label class="mb-1 block text-sm font-medium text-gray-700">{{ __('ui.employee') }}</label>
+                <select name="user" class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm">
+                    <option value="">{{ __('ui.all_employees') }}</option>
+                    @foreach(($employees ?? collect()) as $employee)
+                        <option value="{{ $employee->id }}" @selected((string) old('user') === (string) $employee->id)>
+                            {{ $employee->name }}@if($employee->employee_id) — {{ $employee->employee_id }}@endif
+                        </option>
+                    @endforeach
+                </select>
+                @error('user')
+                    <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                @enderror
+                <p class="mt-1 text-xs text-gray-500">{{ __('ui.manual_attendance_employee_help') }}</p>
+            </div>
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
                     <label class="mb-1 block text-sm font-medium text-gray-700">{{ __('ui.start_date') }} *</label>

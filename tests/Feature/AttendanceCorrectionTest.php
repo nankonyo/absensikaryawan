@@ -154,7 +154,8 @@ class AttendanceCorrectionTest extends TestCase
             ->get(route('admin.attendance-corrections.index'))
             ->assertOk()
             ->assertSee(__('ui.add_manual_attendance'))
-            ->assertSee(__('ui.manual_attendance_all_employees'));
+            ->assertSee(__('ui.manual_attendance_all_employees'))
+            ->assertSee('name="user"', false);
 
         $this->actingAs($admin)
             ->post(route('admin.attendance-corrections.manual'), [
@@ -182,6 +183,29 @@ class AttendanceCorrectionTest extends TestCase
                 $this->assertSame('17:00', \Carbon\Carbon::parse($row->check_out)->format('H:i'));
             }
         }
+    }
+
+    public function test_admin_can_fill_manual_attendance_for_selected_employee_only(): void
+    {
+        $adminRole = Role::create(['name' => 'admin', 'display_name' => 'Admin']);
+        $staffRole = Role::create(['name' => 'staff', 'display_name' => 'Staff']);
+        $admin = User::factory()->create(['role_id' => $adminRole->id]);
+        $employeeA = User::factory()->create(['role_id' => $staffRole->id]);
+        $employeeB = User::factory()->create(['role_id' => $staffRole->id]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.attendance-corrections.manual'), [
+                'user' => $employeeA->id,
+                'start_date' => '2026-12-05',
+                'end_date' => '2026-12-05',
+                'check_in_time' => '08:00',
+                'check_out_time' => '17:00',
+                'work_mode' => 'WFO',
+            ])
+            ->assertRedirect();
+
+        $this->assertTrue(Attendance::where('user_id', $employeeA->id)->whereDate('date', '2026-12-05')->exists());
+        $this->assertFalse(Attendance::where('user_id', $employeeB->id)->whereDate('date', '2026-12-05')->exists());
     }
 
     public function test_admin_can_add_and_edit_attendance_with_manual_date_and_times(): void

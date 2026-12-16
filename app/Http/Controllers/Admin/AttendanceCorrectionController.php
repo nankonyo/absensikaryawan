@@ -42,18 +42,27 @@ class AttendanceCorrectionController extends Controller
             ->paginate($perPage)
             ->withQueryString();
 
+        $employees = \App\Models\User::query()
+            ->whereNull('deleted_at')
+            ->where('is_active', true)
+            ->whereHas('role', fn ($query) => $query->whereNotIn('name', ['admin', 'direksi']))
+            ->orderBy('name')
+            ->get(['id', 'name', 'employee_id', 'email']);
+
         return view('admin.attendance-corrections.index', [
             'corrections' => $corrections,
             'search' => $search,
             'status' => $status,
             'perPage' => $perPage,
             'reasons' => AttendanceReason::where('is_active', true)->orderBy('name')->get(['id', 'name']),
+            'employees' => $employees,
         ]);
     }
 
     public function manualRangeStore(Request $request)
     {
         $data = $request->validate([
+            'user' => ['nullable', 'integer', 'exists:users,id'],
             'start_date' => ['required', 'date'],
             'end_date' => ['required', 'date', 'after_or_equal:start_date'],
             'check_in_time' => ['nullable', 'date_format:H:i'],
@@ -88,7 +97,14 @@ class AttendanceCorrectionController extends Controller
             ->whereNull('deleted_at')
             ->where('is_active', true)
             ->whereHas('role', fn ($query) => $query->whereNotIn('name', ['admin', 'direksi']))
+            ->when(! empty($data['user']), fn ($query) => $query->whereKey($data['user']))
             ->get();
+
+        if (! empty($data['user']) && $employees->isEmpty()) {
+            throw ValidationException::withMessages([
+                'user' => __('ui.select_employee_invalid'),
+            ]);
+        }
 
         $created = 0;
         $updated = 0;
