@@ -703,6 +703,26 @@ class Installation extends Model
             });
         }
 
+        if (! Schema::hasTable('attendance_corrections')) {
+            Schema::create('attendance_corrections', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
+                $table->date('date');
+                $table->time('check_in_time')->nullable();
+                $table->time('check_out_time')->nullable();
+                $table->text('reason');
+                $table->string('status', 20)->default('pending');
+                $table->foreignId('reviewed_by')->nullable()->constrained('users')->nullOnDelete();
+                $table->timestamp('reviewed_at')->nullable();
+                $table->text('review_notes')->nullable();
+                $table->foreignId('attendance_id')->nullable()->constrained('attendances')->nullOnDelete();
+                $table->timestamps();
+
+                $table->index(['user_id', 'date']);
+                $table->index('status');
+            });
+        }
+
         InternalAppInstallation::ensureForRst();
 
         if (! Schema::hasTable('internal_task_assignees')) {

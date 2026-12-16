@@ -99,6 +99,11 @@
                    class="block px-4 py-3 bg-gray-600 hover:bg-gray-700 text-white text-center font-semibold rounded-lg transition">
                     {{ __('ui.view_history') }}
                 </a>
+
+                <a href="{{ route('karyawan.attendance.corrections.index') }}"
+                   class="block px-4 py-3 border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-center font-semibold rounded-lg transition">
+                    {{ __('ui.forgot_attendance_report') }}
+                </a>
             </div>
         </div>
     </div>

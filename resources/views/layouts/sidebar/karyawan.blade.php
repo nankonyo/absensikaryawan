@@ -5,11 +5,18 @@
     <span>{{ __('ui.dashboard') }}</span>
 </x-nav-link>
 
-<x-nav-link href="{{ route('karyawan.attendance.index') }}" :active="request()->routeIs('karyawan.attendance.*')">
+<x-nav-link href="{{ route('karyawan.attendance.index') }}" :active="request()->routeIs('karyawan.attendance.index', 'karyawan.attendance.check-in', 'karyawan.attendance.check-out', 'karyawan.attendance.history', 'karyawan.attendance.show')">
     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
     </svg>
     <span>{{ __('ui.my_attendance') }}</span>
+</x-nav-link>
+
+<x-nav-link href="{{ route('karyawan.attendance.corrections.index') }}" :active="request()->routeIs('karyawan.attendance.corrections.*')">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+    </svg>
+    <span>{{ __('ui.forgot_attendance_report') }}</span>
 </x-nav-link>
 
 <x-nav-link href="{{ route('karyawan.leaves.index') }}" :active="request()->routeIs('karyawan.leaves.*')">

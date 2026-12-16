@@ -433,6 +433,100 @@ class AttendanceService
     }
 
     /**
+     * Create or update an attendance record with manually chosen date and times.
+     */
+    public function saveManualAttendance(User $user, array $data, ?Attendance $attendance = null): Attendance
+    {
+        $attendance ??= new Attendance(['user_id' => $user->id]);
+
+        $date = Carbon::parse($data['date'])->toDateString();
+        $checkIn = $this->normalizeManualTime($data['check_in_time'] ?? null);
+        $checkOut = $this->normalizeManualTime($data['check_out_time'] ?? null);
+
+        $workStart = (string) Setting::get('work_start_time', '08:00');
+        $workEnd = (string) Setting::get('work_end_time', '17:00');
+
+        $attendance->user_id = $user->id;
+        $attendance->date = $date;
+        $attendance->check_in = $checkIn;
+        $attendance->check_out = $checkOut;
+
+        $lateDuration = 0;
+        $workDuration = null;
+        $earlyLeaveDuration = 0;
+
+        if ($checkIn) {
+            $checkInAt = Carbon::parse($date.' '.$checkIn);
+            $startAt = Carbon::parse($date.' '.$workStart);
+            $tolerance = (int) Setting::get('late_tolerance', 15);
+
+            if ($checkInAt->greaterThan($startAt->copy()->addMinutes($tolerance))) {
+                $lateDuration = $startAt->diffInMinutes($checkInAt, true);
+            }
+        }
+
+        if ($checkIn && $checkOut) {
+            $checkInAt = Carbon::parse($date.' '.$checkIn);
+            $checkOutAt = Carbon::parse($date.' '.$checkOut);
+
+            if ($checkOutAt->lessThan($checkInAt)) {
+                $checkOutAt->addDay();
+            }
+
+            $workDuration = $checkOutAt->diffInMinutes($checkInAt, true);
+        }
+
+        if ($checkOut) {
+            $checkOutAt = Carbon::parse($date.' '.$checkOut);
+            $endAt = Carbon::parse($date.' '.$workEnd);
+
+            if ($checkOutAt->lessThan($endAt)) {
+                $earlyLeaveDuration = $endAt->diffInMinutes($checkOutAt, true);
+            }
+        }
+
+        $attendance->late_duration = $lateDuration;
+        $attendance->work_duration = $workDuration;
+        $attendance->early_leave_duration = $earlyLeaveDuration;
+        $attendance->status = $data['status'] ?? 'valid';
+
+        if (array_key_exists('attendance_reason_id', $data)) {
+            $attendance->attendance_reason_id = $data['attendance_reason_id'] ?: null;
+        }
+
+        if (array_key_exists('notes', $data)) {
+            $attendance->notes = $data['notes'];
+        }
+
+        if (array_key_exists('verified_by', $data)) {
+            $attendance->verified_by = $data['verified_by'];
+        }
+
+        if (array_key_exists('verified_at', $data)) {
+            $attendance->verified_at = $data['verified_at'];
+        }
+
+        if (array_key_exists('verification_notes', $data)) {
+            $attendance->verification_notes = $data['verification_notes'];
+        }
+
+        $attendance->save();
+
+        return $attendance;
+    }
+
+    protected function normalizeManualTime(?string $time): ?string
+    {
+        $time = trim((string) $time);
+
+        if ($time === '') {
+            return null;
+        }
+
+        return strlen($time) === 5 ? $time.':00' : $time;
+    }
+
+    /**
      * Get user attendance history
      */
     public function getUserAttendanceHistory(User $user, ?string $month = null, int $perPage = 10, ?string $status = null)

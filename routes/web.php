@@ -68,9 +68,16 @@ Route::middleware(['auth', 'role:direksi,admin'])->name('admin.')->group(functio
     Route::prefix('hrm/admin')->group(function () {
         // Attendance management
         Route::get('/attendances', [App\Http\Controllers\Admin\AttendanceController::class, 'index'])->name('attendances.index');
+        Route::post('/attendances', [App\Http\Controllers\Admin\AttendanceController::class, 'store'])->name('attendances.store');
         Route::get('/attendances/{attendance}', [App\Http\Controllers\Admin\AttendanceController::class, 'show'])->name('attendances.show');
+        Route::put('/attendances/{attendance}', [App\Http\Controllers\Admin\AttendanceController::class, 'update'])->name('attendances.update');
         Route::put('/attendances/{attendance}/reason', [App\Http\Controllers\Admin\AttendanceController::class, 'updateReason'])->name('attendances.update-reason');
         Route::post('/attendances/bulk', [App\Http\Controllers\Admin\AttendanceController::class, 'bulkStore'])->name('attendances.bulk');
+
+        // Forgot-attendance reports from employees, reviewed/edited by HRD/admin.
+        Route::get('/attendance-corrections', [App\Http\Controllers\Admin\AttendanceCorrectionController::class, 'index'])->name('attendance-corrections.index');
+        Route::post('/attendance-corrections/{correction}/approve', [App\Http\Controllers\Admin\AttendanceCorrectionController::class, 'approve'])->name('attendance-corrections.approve');
+        Route::post('/attendance-corrections/{correction}/reject', [App\Http\Controllers\Admin\AttendanceCorrectionController::class, 'reject'])->name('attendance-corrections.reject');
 
         // Team attendance: admin and direksi see every employee.
         Route::get('/team-attendance', [App\Http\Controllers\Atasan\TeamAttendanceController::class, 'index'])->name('team-attendance.index');
@@ -84,6 +91,8 @@ Route::middleware(['auth', 'role:direksi,admin'])->name('admin.')->group(functio
 
         // Leave management
         Route::get('/leaves', [App\Http\Controllers\Admin\LeaveController::class, 'index'])->name('leaves.index');
+        Route::get('/leaves/{leave}/edit', [App\Http\Controllers\Admin\LeaveController::class, 'edit'])->name('leaves.edit');
+        Route::put('/leaves/{leave}', [App\Http\Controllers\Admin\LeaveController::class, 'update'])->name('leaves.update');
         Route::get('/leaves/{leave}', [App\Http\Controllers\Admin\LeaveController::class, 'show'])->name('leaves.show');
         Route::post('/leaves/bulk-approve', [App\Http\Controllers\Admin\LeaveController::class, 'bulkApprove'])->name('leaves.bulk-approve');
         Route::post('/leaves/{leave}/approve', [App\Http\Controllers\Admin\LeaveController::class, 'approve'])->name('leaves.approve');
@@ -178,6 +187,12 @@ Route::middleware(['auth', 'role:general_manager,sekretaris,manager,supervisor,s
         Route::post('/attendance/check-out', [App\Http\Controllers\Karyawan\AttendanceController::class, 'checkOut'])->name('attendance.check-out.submit');
         Route::get('/attendance/history', [App\Http\Controllers\Karyawan\AttendanceController::class, 'history'])->name('attendance.history');
         Route::get('/attendance/history/{attendance}', [App\Http\Controllers\Karyawan\AttendanceController::class, 'show'])->name('attendance.show');
+
+        // Forgot-attendance report to HRD/admin.
+        Route::get('/attendance/corrections', [App\Http\Controllers\Karyawan\AttendanceCorrectionController::class, 'index'])->name('attendance.corrections.index');
+        Route::get('/attendance/corrections/create', [App\Http\Controllers\Karyawan\AttendanceCorrectionController::class, 'create'])->name('attendance.corrections.create');
+        Route::post('/attendance/corrections', [App\Http\Controllers\Karyawan\AttendanceCorrectionController::class, 'store'])->name('attendance.corrections.store');
+        Route::delete('/attendance/corrections/{correction}', [App\Http\Controllers\Karyawan\AttendanceCorrectionController::class, 'destroy'])->name('attendance.corrections.destroy');
 
         // Leave
         Route::resource('leaves', App\Http\Controllers\Karyawan\LeaveController::class)

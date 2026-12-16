@@ -48,6 +48,36 @@ class LeaveController extends Controller
         return view('admin.leaves.show', compact('leave'));
     }
 
+    public function edit(Leave $leave)
+    {
+        $leave->load('user', 'approver');
+
+        return view('admin.leaves.edit', compact('leave'));
+    }
+
+    public function update(Request $request, Leave $leave)
+    {
+        $data = $request->validate([
+            'start_date' => ['required', 'date'],
+            'end_date' => ['required', 'date', 'after_or_equal:start_date'],
+            'days' => ['required', 'integer', 'min:1', 'max:366'],
+        ]);
+
+        $oldValues = $leave->toArray();
+
+        $leave->update([
+            'start_date' => $data['start_date'],
+            'end_date' => $data['end_date'],
+            'days' => (int) $data['days'],
+        ]);
+
+        \App\Models\AuditLog::log('leave_updated', 'Leave', $leave->id, $oldValues, $leave->fresh()->toArray());
+
+        return redirect()
+            ->route('admin.leaves.show', $leave)
+            ->with('success', __('ui.leave_period_updated'));
+    }
+
     public function approve(Request $request, Leave $leave)
     {
         if ($leave->status !== 'pending') {

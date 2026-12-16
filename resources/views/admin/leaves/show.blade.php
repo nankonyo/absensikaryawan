@@ -1,8 +1,12 @@
 <x-app-layout>
     <x-slot name="header">{{ __('ui.leave_details') }}</x-slot>
     <div class="max-w-3xl mx-auto">
-        <div class="mb-6">
+        <div class="mb-6 flex items-center justify-between gap-3">
             <a href="{{ route('admin.leaves.index') }}" class="text-blue-600 hover:underline">{{ __('ui.back_to_leave') }}</a>
+            <a href="{{ route('admin.leaves.edit', $leave) }}"
+               class="px-4 py-2 bg-yellow-600 hover:bg-yellow-700 text-white text-sm font-semibold rounded-lg transition">
+                {{ __('ui.edit_leave_period') }}
+            </a>
         </div>
 
         <div class="bg-white rounded-lg shadow p-6">

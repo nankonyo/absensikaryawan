@@ -7,11 +7,17 @@ use App\Models\Attendance;
 use App\Models\AttendanceReason;
 use App\Models\Setting;
 use App\Models\User;
+use App\Services\AttendanceService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class AttendanceController extends Controller
 {
+    public function __construct(
+        protected AttendanceService $attendanceService
+    ) {}
+
     public function index(Request $request)
     {
         $search = trim((string) $request->query('q'));
@@ -43,6 +49,11 @@ class AttendanceController extends Controller
 
         $attendances = $query->orderBy('date', 'desc')->paginate($perPage)->withQueryString();
         $reasons = AttendanceReason::where('is_active', true)->orderBy('name')->get(['id', 'name']);
+        $employees = User::query()
+            ->whereNull('deleted_at')
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get(['id', 'name', 'employee_id', 'email']);
 
         return view('admin.attendances.index', [
             'attendances' => $attendances,
@@ -51,7 +62,101 @@ class AttendanceController extends Controller
             'status' => $status,
             'perPage' => $perPage,
             'reasons' => $reasons,
+            'employees' => $employees,
         ]);
+    }
+
+    public function store(Request $request)
+    {
+        $data = $request->validate([
+            'user' => ['required', 'integer', 'exists:users,id'],
+            'date' => ['required', 'date'],
+            'check_in_time' => ['nullable', 'date_format:H:i'],
+            'check_out_time' => ['nullable', 'date_format:H:i'],
+            'attendance_reason_id' => ['nullable', 'integer', 'exists:attendance_reasons,id'],
+            'notes' => ['nullable', 'string', 'max:500'],
+            'status' => ['nullable', 'in:valid,pending,invalid'],
+        ]);
+
+        if (empty($data['check_in_time']) && empty($data['check_out_time'])) {
+            throw ValidationException::withMessages([
+                'check_in_time' => __('ui.at_least_one_time_required'),
+            ]);
+        }
+
+        $user = User::findOrFail($data['user']);
+        $date = Carbon::parse($data['date'])->toDateString();
+
+        if (Attendance::where('user_id', $user->id)->whereDate('date', $date)->exists()) {
+            throw ValidationException::withMessages([
+                'date' => __('ui.attendance_already_exists_for_date'),
+            ]);
+        }
+
+        $attendance = $this->attendanceService->saveManualAttendance($user, [
+            'date' => $date,
+            'check_in_time' => $data['check_in_time'] ?? null,
+            'check_out_time' => $data['check_out_time'] ?? null,
+            'attendance_reason_id' => $data['attendance_reason_id'] ?? null,
+            'notes' => $data['notes'] ?? null,
+            'status' => $data['status'] ?? 'valid',
+            'verified_by' => auth()->id(),
+            'verified_at' => now(),
+            'verification_notes' => 'Absensi ditambahkan manual oleh admin/HRD.',
+        ]);
+
+        \App\Models\AuditLog::log('attendance_manual_created', 'Attendance', $attendance->id, null, $attendance->toArray());
+
+        return back()->with('success', __('ui.attendance_created_success'));
+    }
+
+    public function update(Request $request, Attendance $attendance)
+    {
+        $data = $request->validate([
+            'date' => ['required', 'date'],
+            'check_in_time' => ['nullable', 'date_format:H:i'],
+            'check_out_time' => ['nullable', 'date_format:H:i'],
+            'attendance_reason_id' => ['nullable', 'integer', 'exists:attendance_reasons,id'],
+            'notes' => ['nullable', 'string', 'max:500'],
+            'status' => ['nullable', 'in:valid,pending,invalid'],
+        ]);
+
+        if (empty($data['check_in_time']) && empty($data['check_out_time'])) {
+            throw ValidationException::withMessages([
+                'check_in_time' => __('ui.at_least_one_time_required'),
+            ]);
+        }
+
+        $date = Carbon::parse($data['date'])->toDateString();
+
+        $duplicate = Attendance::where('user_id', $attendance->user_id)
+            ->whereDate('date', $date)
+            ->where('id', '!=', $attendance->id)
+            ->exists();
+
+        if ($duplicate) {
+            throw ValidationException::withMessages([
+                'date' => __('ui.attendance_already_exists_for_date'),
+            ]);
+        }
+
+        $oldValues = $attendance->toArray();
+
+        $attendance = $this->attendanceService->saveManualAttendance($attendance->user, [
+            'date' => $date,
+            'check_in_time' => $data['check_in_time'] ?? null,
+            'check_out_time' => $data['check_out_time'] ?? null,
+            'attendance_reason_id' => $data['attendance_reason_id'] ?? null,
+            'notes' => $data['notes'] ?? null,
+            'status' => $data['status'] ?? $attendance->status,
+            'verified_by' => auth()->id(),
+            'verified_at' => now(),
+            'verification_notes' => 'Absensi diubah manual oleh admin/HRD.',
+        ], $attendance);
+
+        \App\Models\AuditLog::log('attendance_manual_updated', 'Attendance', $attendance->id, $oldValues, $attendance->fresh()->toArray());
+
+        return back()->with('success', __('ui.attendance_updated_success'));
     }
 
     public function updateReason(Request $request, Attendance $attendance)

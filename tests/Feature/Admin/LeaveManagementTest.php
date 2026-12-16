@@ -113,6 +113,46 @@ class LeaveManagementTest extends TestCase
             ->assertDontSee('rounded-full bg-yellow-100', false);
     }
 
+    public function test_admin_can_edit_leave_period_and_days(): void
+    {
+        $leave = $this->makeLeave();
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.leaves.edit', $leave))
+            ->assertOk()
+            ->assertSee(__('ui.edit_leave_period'))
+            ->assertSee('2026-11-10')
+            ->assertSee('2026-11-11');
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.leaves.update', $leave), [
+                'start_date' => '2026-11-12',
+                'end_date' => '2026-11-15',
+                'days' => 4,
+            ])
+            ->assertRedirect(route('admin.leaves.show', $leave));
+
+        $leave->refresh();
+        $this->assertSame('2026-11-12', $leave->start_date->format('Y-m-d'));
+        $this->assertSame('2026-11-15', $leave->end_date->format('Y-m-d'));
+        $this->assertSame(4, $leave->days);
+    }
+
+    public function test_admin_leave_edit_validates_period_and_days(): void
+    {
+        $leave = $this->makeLeave();
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.leaves.update', $leave), [
+                'start_date' => '2026-11-15',
+                'end_date' => '2026-11-12',
+                'days' => 0,
+            ])
+            ->assertSessionHasErrors(['end_date', 'days']);
+
+        $this->assertSame('2026-11-10', $leave->fresh()->start_date->format('Y-m-d'));
+    }
+
     private function makeLeave(): Leave
     {
         $type = LeaveType::firstOrCreate(['name' => 'Cuti Tahunan']);

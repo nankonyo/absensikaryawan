@@ -1,11 +1,19 @@
 <x-app-layout>
     <x-slot name="header">{{ __('ui.attendances') }}</x-slot>
-    <div class="mb-6 flex items-center justify-between">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h2 class="text-2xl font-bold text-gray-900">{{ __('ui.attendance_records') }}</h2>
+        <a href="{{ route('admin.attendance-corrections.index') }}"
+           class="rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-100">
+            {{ __('ui.forgot_attendance_reports') }}
+        </a>
     </div>
 
-    <div x-data="{ editOpen: false, editId: null, editName: '', editReasonId: '', bulkOpen: false, bulkDate: '{{ now()->format('Y-m-d') }}', bulkMode: 'WFH' }">
-    <div class="mb-3 flex justify-end">
+    <div x-data="{ editOpen: false, editId: null, editName: '', editReasonId: '', editDate: '', editCheckIn: '', editCheckOut: '', editNotes: '', editStatus: 'valid', createOpen: false, createDate: '{{ now()->format('Y-m-d') }}', bulkOpen: false, bulkDate: '{{ now()->format('Y-m-d') }}', bulkMode: 'WFH' }">
+    <div class="mb-3 flex flex-wrap justify-end gap-2">
+        <button type="button" @click="createOpen = true"
+                class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
+            {{ __('ui.add_attendance') }}
+        </button>
         <button type="button" @click="bulkOpen = true"
                 class="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700">
             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
@@ -140,7 +148,17 @@
                                 {{ __('ui.view') }}
                             </a>
                             <button type="button"
-                                    @click="editOpen = true; editId = {{ $attendance->id }}; editName = @js($attendance->user?->name); editReasonId = @js((string) ($attendance->attendance_reason_id ?? ''));"
+                                    @click="
+                                        editOpen = true;
+                                        editId = {{ $attendance->id }};
+                                        editName = @js($attendance->user?->name);
+                                        editReasonId = @js((string) ($attendance->attendance_reason_id ?? ''));
+                                        editDate = @js($attendance->date->format('Y-m-d'));
+                                        editCheckIn = @js($attendance->check_in ? \Carbon\Carbon::parse($attendance->check_in)->format('H:i') : '');
+                                        editCheckOut = @js($attendance->check_out ? \Carbon\Carbon::parse($attendance->check_out)->format('H:i') : '');
+                                        editNotes = @js((string) ($attendance->notes ?? ''));
+                                        editStatus = @js((string) ($attendance->status ?? 'valid'));
+                                    "
                                     class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100">
                                 Edit Absen
                             </button>
@@ -153,6 +171,65 @@
 
     <div class="mt-6">
         {{ $attendances->links() }}
+    </div>
+
+    <div x-show="createOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+        <div class="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl" @click.outside="createOpen = false">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-bold text-gray-900">{{ __('ui.add_attendance') }}</h3>
+                    <p class="text-xs text-gray-500">{{ __('ui.add_attendance_help') }}</p>
+                </div>
+                <button type="button" @click="createOpen = false" class="text-gray-400 hover:text-gray-600">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <form method="POST" action="{{ route('admin.attendances.store') }}" class="mt-4 space-y-3">
+                @csrf
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-gray-700">{{ __('ui.employee') }} *</label>
+                    <select name="user" required class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm">
+                        <option value="">{{ __('ui.select_employee') }}</option>
+                        @foreach ($employees as $employee)
+                            <option value="{{ $employee->id }}">
+                                {{ $employee->name }}@if($employee->employee_id) — {{ $employee->employee_id }}@endif
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-gray-700">{{ __('ui.date') }} *</label>
+                    <input type="date" name="date" x-model="createDate" required class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="mb-1 block text-sm font-medium text-gray-700">{{ __('ui.check_in_time') }}</label>
+                        <input type="time" name="check_in_time" class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm">
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-sm font-medium text-gray-700">{{ __('ui.check_out_time') }}</label>
+                        <input type="time" name="check_out_time" class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-gray-700">{{ __('ui.attendance_reason') }}</label>
+                    <select name="attendance_reason_id" class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm">
+                        <option value="">{{ __('ui.none') }}</option>
+                        @foreach ($reasons as $reason)
+                            <option value="{{ $reason->id }}">{{ $reason->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-gray-700">{{ __('ui.notes') }}</label>
+                    <textarea name="notes" rows="2" maxlength="500" class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm"></textarea>
+                </div>
+                <p class="text-xs text-gray-500">{{ __('ui.at_least_one_time_required') }}</p>
+                <button type="submit" class="w-full rounded-xl bg-blue-600 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
+                    {{ __('ui.save') }}
+                </button>
+            </form>
+        </div>
     </div>
 
     <div x-show="bulkOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
@@ -203,21 +280,47 @@
                 </button>
             </div>
 
-            <form method="POST" :action="'{{ url('/hrm/admin/attendances') }}/' + editId + '/reason'" class="mt-4 space-y-3">
+            <form method="POST" :action="'{{ url('/hrm/admin/attendances') }}/' + editId" class="mt-4 space-y-3">
                 @csrf
                 @method('PUT')
                 <div>
-                    <label class="mb-1 block text-sm font-medium text-gray-700">Alasan Kehadiran</label>
-                    <select name="attendance_reason_id" x-model="editReasonId" required class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm">
-                        <option value="">Pilih alasan kehadiran...</option>
+                    <label class="mb-1 block text-sm font-medium text-gray-700">{{ __('ui.date') }} *</label>
+                    <input type="date" name="date" x-model="editDate" required class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="mb-1 block text-sm font-medium text-gray-700">{{ __('ui.check_in_time') }}</label>
+                        <input type="time" name="check_in_time" x-model="editCheckIn" class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm">
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-sm font-medium text-gray-700">{{ __('ui.check_out_time') }}</label>
+                        <input type="time" name="check_out_time" x-model="editCheckOut" class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-gray-700">{{ __('ui.attendance_reason') }}</label>
+                    <select name="attendance_reason_id" x-model="editReasonId" class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm">
+                        <option value="">{{ __('ui.none') }}</option>
                         @foreach ($reasons as $reason)
                             <option value="{{ $reason->id }}">{{ $reason->name }}</option>
                         @endforeach
                     </select>
                 </div>
-                <p class="text-xs text-gray-500">Status absensi akan menjadi valid setelah disimpan.</p>
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-gray-700">{{ __('ui.status') }}</label>
+                    <select name="status" x-model="editStatus" class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm">
+                        <option value="valid">{{ __('ui.statuses.valid') }}</option>
+                        <option value="pending">{{ __('ui.statuses.pending') }}</option>
+                        <option value="invalid">{{ __('ui.statuses.invalid') }}</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="mb-1 block text-sm font-medium text-gray-700">{{ __('ui.notes') }}</label>
+                    <textarea name="notes" x-model="editNotes" rows="2" maxlength="500" class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm"></textarea>
+                </div>
+                <p class="text-xs text-gray-500">{{ __('ui.at_least_one_time_required') }}</p>
                 <button type="submit" class="w-full rounded-xl bg-blue-600 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
-                    Simpan Mode Absensi
+                    {{ __('ui.save') }}
                 </button>
             </form>
         </div>

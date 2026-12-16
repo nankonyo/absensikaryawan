@@ -92,9 +92,12 @@
                     @endif
                 </td>
                 <td data-label="{{ __('ui.actions') }}" class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                    <x-action-menu :height="72">
+                    <x-action-menu :height="112">
                         <a href="{{ route('admin.leaves.show', $leave) }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
                             {{ __('ui.view') }}
+                        </a>
+                        <a href="{{ route('admin.leaves.edit', $leave) }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                            {{ __('ui.edit_leave_period') }}
                         </a>
                     </x-action-menu>
                 </td>
