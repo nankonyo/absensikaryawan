@@ -36,30 +36,33 @@
                 <option value="month" @selected($filterType === 'month')>{{ __('ui.by_month') }}</option>
             </select>
         </div>
-        <div class="flex flex-col gap-1 {{ $filterType === 'date' ? '' : 'hidden' }}" data-filter-panel="date">
-            <label for="filter_date" class="text-xs font-semibold text-gray-500">{{ __('ui.by_date') }}</label>
-            <input
-                id="filter_date"
-                type="date"
-                name="date"
-                value="{{ $filterType === 'date' ? $date : '' }}"
-                title="{{ __('ui.by_date') }}"
-                aria-label="{{ __('ui.by_date') }}"
-                class="rounded-lg border-gray-300 focus:ring-2 focus:ring-blue-500"
-            >
-        </div>
-        <div class="flex flex-col gap-1 {{ $filterType === 'month' ? '' : 'hidden' }}" data-filter-panel="month">
-            <label for="filter_month" class="text-xs font-semibold text-gray-500">{{ __('ui.by_month') }}</label>
-            <input
-                id="filter_month"
-                type="month"
-                name="month"
-                value="{{ $filterType === 'month' ? $month : '' }}"
-                title="{{ __('ui.by_month') }}"
-                aria-label="{{ __('ui.by_month') }}"
-                class="rounded-lg border-gray-300 focus:ring-2 focus:ring-blue-500"
-            >
-        </div>
+        @if($filterType === 'date')
+            <div class="flex flex-col gap-1" data-filter-panel="date">
+                <label for="filter_date" class="text-xs font-semibold text-gray-500">{{ __('ui.by_date') }}</label>
+                <input
+                    id="filter_date"
+                    type="date"
+                    name="date"
+                    value="{{ $date }}"
+                    title="{{ __('ui.by_date') }}"
+                    aria-label="{{ __('ui.by_date') }}"
+                    class="rounded-lg border-gray-300 focus:ring-2 focus:ring-blue-500"
+                >
+            </div>
+        @else
+            <div class="flex flex-col gap-1" data-filter-panel="month">
+                <label for="filter_month" class="text-xs font-semibold text-gray-500">{{ __('ui.by_month') }}</label>
+                <input
+                    id="filter_month"
+                    type="month"
+                    name="month"
+                    value="{{ $month }}"
+                    title="{{ __('ui.by_month') }}"
+                    aria-label="{{ __('ui.by_month') }}"
+                    class="rounded-lg border-gray-300 focus:ring-2 focus:ring-blue-500"
+                >
+            </div>
+        @endif
         <select name="status" aria-label="{{ __('ui.status') }}"
                 class="rounded-lg border-gray-300 focus:ring-2 focus:ring-blue-500">
             <option value="">{{ __('ui.all_status') }}</option>
@@ -385,24 +388,6 @@
                     const name = event.target.name;
 
                     if (name === 'filter_type') {
-                        const type = event.target.value;
-                        const datePanel = form.querySelector('[data-filter-panel="date"]');
-                        const monthPanel = form.querySelector('[data-filter-panel="month"]');
-
-                        if (datePanel) {
-                            datePanel.classList.toggle('hidden', type !== 'date');
-                        }
-
-                        if (monthPanel) {
-                            monthPanel.classList.toggle('hidden', type !== 'month');
-                        }
-
-                        if (type === 'date') {
-                            clearPicker(form.querySelector('input[name="month"]'));
-                        } else {
-                            clearPicker(form.querySelector('input[name="date"]'));
-                        }
-
                         form.requestSubmit();
                         return;
                     }
