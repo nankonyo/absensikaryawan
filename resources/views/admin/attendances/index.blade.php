@@ -20,7 +20,7 @@
             Absen / Edit Massal
         </button>
     </div>
-    <form method="GET" action="{{ route('admin.attendances.index') }}" class="mb-4 flex flex-col sm:flex-row gap-2">
+    <form method="GET" action="{{ route('admin.attendances.index') }}" data-auto-filter class="mb-4 flex flex-col sm:flex-row gap-2">
         <input
             type="search"
             name="q"
@@ -28,21 +28,31 @@
             placeholder="{{ __('ui.search_attendances') }}"
             class="flex-1 rounded-lg border-gray-300 focus:ring-2 focus:ring-blue-500"
         >
-        <input
-            type="date"
-            name="date"
-            value="{{ $date }}"
-            title="{{ __('ui.date') }}"
-            class="rounded-lg border-gray-300 focus:ring-2 focus:ring-blue-500"
-        >
-        <input
-            type="month"
-            name="month"
-            value="{{ $month }}"
-            title="{{ __('ui.month') }}"
-            class="rounded-lg border-gray-300 focus:ring-2 focus:ring-blue-500"
-        >
-        <select name="status" onchange="this.form.requestSubmit()"
+        <div class="flex flex-col gap-1">
+            <label for="filter_date" class="text-xs font-semibold text-gray-500">{{ __('ui.by_date') }}</label>
+            <input
+                id="filter_date"
+                type="date"
+                name="date"
+                value="{{ $date }}"
+                title="{{ __('ui.by_date') }}"
+                aria-label="{{ __('ui.by_date') }}"
+                class="rounded-lg border-gray-300 focus:ring-2 focus:ring-blue-500"
+            >
+        </div>
+        <div class="flex flex-col gap-1">
+            <label for="filter_month" class="text-xs font-semibold text-gray-500">{{ __('ui.by_month') }}</label>
+            <input
+                id="filter_month"
+                type="month"
+                name="month"
+                value="{{ $month }}"
+                title="{{ __('ui.by_month') }}"
+                aria-label="{{ __('ui.by_month') }}"
+                class="rounded-lg border-gray-300 focus:ring-2 focus:ring-blue-500"
+            >
+        </div>
+        <select name="status" aria-label="{{ __('ui.status') }}"
                 class="rounded-lg border-gray-300 focus:ring-2 focus:ring-blue-500">
             <option value="">{{ __('ui.all_status') }}</option>
             <option value="valid" @selected($status === 'valid')>{{ __('ui.statuses.valid') }}</option>
@@ -59,7 +69,7 @@
         @endif
         <label class="flex items-center gap-2 text-sm text-gray-600">
             {{ __('ui.per_page') }}
-            <select name="per_page" onchange="this.form.requestSubmit()"
+            <select name="per_page"
                     class="rounded-lg border-gray-300 focus:ring-2 focus:ring-blue-500">
                 @foreach([5, 10, 15, 25, 50, 100] as $option)
                     <option value="{{ $option }}" @selected((int) $perPage === $option)>{{ $option }}</option>
@@ -87,7 +97,7 @@
                     <x-employee-cell :user="$attendance->user" />
                 </td>
                 <td data-label="{{ __('ui.date') }}" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {{ $attendance->date->format('d/m/Y') }}
+                    {{ $attendance->date->format('d-m-Y') }}
                 </td>
                 <td data-label="{{ __('ui.reason') }}" class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-700">
                     {{ $attendance->attendanceReason?->name ?? '-' }}
@@ -334,4 +344,51 @@
         </div>
     </div>
     </div>
+
+    <script>
+        (function () {
+            document.querySelectorAll('form[data-auto-filter]').forEach(function (form) {
+                if (form.dataset.filterBound) {
+                    return;
+                }
+
+                form.dataset.filterBound = '1';
+
+                const clearPicker = function (input) {
+                    if (!input) {
+                        return;
+                    }
+
+                    if (input._flatpickr) {
+                        input._flatpickr.clear(false);
+                        if (input._flatpickr.altInput) {
+                            input._flatpickr.altInput.value = '';
+                        }
+                    }
+
+                    input.value = '';
+                };
+
+                form.addEventListener('change', function (event) {
+                    if (!event.target || !event.target.name) {
+                        return;
+                    }
+
+                    const name = event.target.name;
+
+                    if (name === 'date' && event.target.value !== '') {
+                        clearPicker(form.querySelector('input[name="month"]'));
+                    }
+
+                    if (name === 'month' && event.target.value !== '') {
+                        clearPicker(form.querySelector('input[name="date"]'));
+                    }
+
+                    if (['date', 'month', 'status', 'per_page'].includes(name)) {
+                        form.requestSubmit();
+                    }
+                });
+            });
+        })();
+    </script>
 </x-app-layout>

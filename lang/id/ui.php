@@ -83,6 +83,8 @@ return [
     'all' => 'Semua',
     'status' => 'Status',
     'date' => 'Tanggal',
+    'by_date' => 'By Tanggal',
+    'by_month' => 'By Bulan',
     'time' => 'Waktu',
     'days' => ':count hari',
     'days_label' => 'Hari',

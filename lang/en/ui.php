@@ -83,6 +83,8 @@ return [
     'all' => 'All',
     'status' => 'Status',
     'date' => 'Date',
+    'by_date' => 'By Date',
+    'by_month' => 'By Month',
     'time' => 'Time',
     'days' => ':count days',
     'days_label' => 'Days',
