@@ -244,12 +244,18 @@ class AttendanceController extends Controller
         $updated = 0;
 
         foreach ($users as $user) {
-            $attendance = Attendance::firstOrNew([
-                'user_id' => $user->id,
-                'date' => $date,
-            ]);
+            $attendance = Attendance::where('user_id', $user->id)
+                ->whereDate('date', $date)
+                ->first();
 
-            $isNew = ! $attendance->exists;
+            $isNew = $attendance === null;
+
+            if ($isNew) {
+                $attendance = new Attendance([
+                    'user_id' => $user->id,
+                    'date' => $date,
+                ]);
+            }
 
             $attendance->attendance_reason_id = $reason?->id;
             $attendance->status = 'valid';
