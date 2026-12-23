@@ -29,24 +29,32 @@
             class="flex-1 rounded-lg border-gray-300 focus:ring-2 focus:ring-blue-500"
         >
         <div class="flex flex-col gap-1">
+            <label for="filter_type" class="text-xs font-semibold text-gray-500">{{ __('ui.filter_by') }}</label>
+            <select id="filter_type" name="filter_type" aria-label="{{ __('ui.filter_by') }}"
+                    class="rounded-lg border-gray-300 focus:ring-2 focus:ring-blue-500">
+                <option value="date" @selected($filterType === 'date')>{{ __('ui.by_date') }}</option>
+                <option value="month" @selected($filterType === 'month')>{{ __('ui.by_month') }}</option>
+            </select>
+        </div>
+        <div class="flex flex-col gap-1 {{ $filterType === 'date' ? '' : 'hidden' }}" data-filter-panel="date">
             <label for="filter_date" class="text-xs font-semibold text-gray-500">{{ __('ui.by_date') }}</label>
             <input
                 id="filter_date"
                 type="date"
                 name="date"
-                value="{{ $date }}"
+                value="{{ $filterType === 'date' ? $date : '' }}"
                 title="{{ __('ui.by_date') }}"
                 aria-label="{{ __('ui.by_date') }}"
                 class="rounded-lg border-gray-300 focus:ring-2 focus:ring-blue-500"
             >
         </div>
-        <div class="flex flex-col gap-1">
+        <div class="flex flex-col gap-1 {{ $filterType === 'month' ? '' : 'hidden' }}" data-filter-panel="month">
             <label for="filter_month" class="text-xs font-semibold text-gray-500">{{ __('ui.by_month') }}</label>
             <input
                 id="filter_month"
                 type="month"
                 name="month"
-                value="{{ $month }}"
+                value="{{ $filterType === 'month' ? $month : '' }}"
                 title="{{ __('ui.by_month') }}"
                 aria-label="{{ __('ui.by_month') }}"
                 class="rounded-lg border-gray-300 focus:ring-2 focus:ring-blue-500"
@@ -62,7 +70,7 @@
         <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition">
             {{ __('ui.filter') }}
         </button>
-        @if($search !== '' || $status || $date !== '' || $month !== now()->format('Y-m'))
+        @if($search !== '' || $status || $date !== '' || $filterType === 'date' || $month !== now()->format('Y-m'))
             <a href="{{ route('admin.attendances.index') }}" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg transition text-center">
                 {{ __('ui.reset') }}
             </a>
@@ -375,6 +383,29 @@
                     }
 
                     const name = event.target.name;
+
+                    if (name === 'filter_type') {
+                        const type = event.target.value;
+                        const datePanel = form.querySelector('[data-filter-panel="date"]');
+                        const monthPanel = form.querySelector('[data-filter-panel="month"]');
+
+                        if (datePanel) {
+                            datePanel.classList.toggle('hidden', type !== 'date');
+                        }
+
+                        if (monthPanel) {
+                            monthPanel.classList.toggle('hidden', type !== 'month');
+                        }
+
+                        if (type === 'date') {
+                            clearPicker(form.querySelector('input[name="month"]'));
+                        } else {
+                            clearPicker(form.querySelector('input[name="date"]'));
+                        }
+
+                        form.requestSubmit();
+                        return;
+                    }
 
                     if (name === 'date' && event.target.value !== '') {
                         clearPicker(form.querySelector('input[name="month"]'));

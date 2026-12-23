@@ -83,6 +83,7 @@ return [
     'all' => 'Semua',
     'status' => 'Status',
     'date' => 'Tanggal',
+    'filter_by' => 'Filter By',
     'by_date' => 'By Tanggal',
     'by_month' => 'By Bulan',
     'time' => 'Waktu',

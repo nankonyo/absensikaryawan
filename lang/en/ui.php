@@ -83,6 +83,7 @@ return [
     'all' => 'All',
     'status' => 'Status',
     'date' => 'Date',
+    'filter_by' => 'Filter By',
     'by_date' => 'By Date',
     'by_month' => 'By Month',
     'time' => 'Time',

@@ -23,6 +23,7 @@ class AttendanceController extends Controller
         $search = trim((string) $request->query('q'));
         $month = (string) $request->query('month', now()->format('Y-m'));
         $date = trim((string) $request->query('date'));
+        $filterType = (string) $request->query('filter_type', '');
         $status = $request->query('status');
         $perPage = in_array($request->integer('per_page'), [5, 10, 15, 25, 50, 100], true)
             ? $request->integer('per_page')
@@ -38,9 +39,15 @@ class AttendanceController extends Controller
             });
         }
 
-        // Filter by exact date, otherwise by month and year
-        if ($date !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
-            $query->whereDate('date', $date);
+        if (! in_array($filterType, ['date', 'month'], true)) {
+            $filterType = $date !== '' ? 'date' : 'month';
+        }
+
+        // Filter by selected mode only: exact date OR month/year.
+        if ($filterType === 'date') {
+            if ($date !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+                $query->whereDate('date', $date);
+            }
         } elseif ($month !== '' && preg_match('/^(\d{4})-(\d{2})$/', $month, $matches)) {
             $query->whereYear('date', $matches[1])->whereMonth('date', $matches[2]);
         }
@@ -63,6 +70,7 @@ class AttendanceController extends Controller
             'search' => $search,
             'month' => $month,
             'date' => $date,
+            'filterType' => $filterType,
             'status' => $status,
             'perPage' => $perPage,
             'reasons' => $reasons,
