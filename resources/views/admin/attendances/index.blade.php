@@ -31,6 +31,7 @@
         <div class="flex flex-col gap-1">
             <label for="filter_type" class="text-xs font-semibold text-gray-500">{{ __('ui.filter_by') }}</label>
             <select id="filter_type" name="filter_type" aria-label="{{ __('ui.filter_by') }}"
+                    onchange="this.form.requestSubmit()"
                     class="rounded-lg border-gray-300 focus:ring-2 focus:ring-blue-500">
                 <option value="date" @selected($filterType === 'date')>{{ __('ui.by_date') }}</option>
                 <option value="month" @selected($filterType === 'month')>{{ __('ui.by_month') }}</option>
@@ -46,6 +47,7 @@
                     value="{{ $date }}"
                     title="{{ __('ui.by_date') }}"
                     aria-label="{{ __('ui.by_date') }}"
+                    onchange="this.form.requestSubmit()"
                     class="rounded-lg border-gray-300 focus:ring-2 focus:ring-blue-500"
                 >
             </div>
@@ -59,11 +61,12 @@
                     value="{{ $month }}"
                     title="{{ __('ui.by_month') }}"
                     aria-label="{{ __('ui.by_month') }}"
+                    onchange="this.form.requestSubmit()"
                     class="rounded-lg border-gray-300 focus:ring-2 focus:ring-blue-500"
                 >
             </div>
         @endif
-        <select name="status" aria-label="{{ __('ui.status') }}"
+        <select name="status" aria-label="{{ __('ui.status') }}" onchange="this.form.requestSubmit()"
                 class="rounded-lg border-gray-300 focus:ring-2 focus:ring-blue-500">
             <option value="">{{ __('ui.all_status') }}</option>
             <option value="valid" @selected($status === 'valid')>{{ __('ui.statuses.valid') }}</option>
@@ -80,7 +83,7 @@
         @endif
         <label class="flex items-center gap-2 text-sm text-gray-600">
             {{ __('ui.per_page') }}
-            <select name="per_page"
+            <select name="per_page" onchange="this.form.requestSubmit()"
                     class="rounded-lg border-gray-300 focus:ring-2 focus:ring-blue-500">
                 @foreach([5, 10, 15, 25, 50, 100] as $option)
                     <option value="{{ $option }}" @selected((int) $perPage === $option)>{{ $option }}</option>
@@ -355,56 +358,4 @@
         </div>
     </div>
     </div>
-
-    <script>
-        (function () {
-            document.querySelectorAll('form[data-auto-filter]').forEach(function (form) {
-                if (form.dataset.filterBound) {
-                    return;
-                }
-
-                form.dataset.filterBound = '1';
-
-                const clearPicker = function (input) {
-                    if (!input) {
-                        return;
-                    }
-
-                    if (input._flatpickr) {
-                        input._flatpickr.clear(false);
-                        if (input._flatpickr.altInput) {
-                            input._flatpickr.altInput.value = '';
-                        }
-                    }
-
-                    input.value = '';
-                };
-
-                form.addEventListener('change', function (event) {
-                    if (!event.target || !event.target.name) {
-                        return;
-                    }
-
-                    const name = event.target.name;
-
-                    if (name === 'filter_type') {
-                        form.requestSubmit();
-                        return;
-                    }
-
-                    if (name === 'date' && event.target.value !== '') {
-                        clearPicker(form.querySelector('input[name="month"]'));
-                    }
-
-                    if (name === 'month' && event.target.value !== '') {
-                        clearPicker(form.querySelector('input[name="date"]'));
-                    }
-
-                    if (['date', 'month', 'status', 'per_page'].includes(name)) {
-                        form.requestSubmit();
-                    }
-                });
-            });
-        })();
-    </script>
 </x-app-layout>
