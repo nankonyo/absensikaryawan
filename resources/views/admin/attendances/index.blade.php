@@ -20,76 +20,84 @@
             Absen / Edit Massal
         </button>
     </div>
-    <form method="GET" action="{{ route('admin.attendances.index') }}" data-auto-filter class="mb-4 flex flex-col sm:flex-row gap-2">
-        <input
-            type="search"
-            name="q"
-            value="{{ $search }}"
-            placeholder="{{ __('ui.search_attendances') }}"
-            class="flex-1 rounded-lg border-gray-300 focus:ring-2 focus:ring-blue-500"
-        >
-        <div class="flex flex-col gap-1">
-            <label for="filter_type" class="text-xs font-semibold text-gray-500">{{ __('ui.filter_by') }}</label>
-            <select id="filter_type" name="filter_type" aria-label="{{ __('ui.filter_by') }}"
-                    onchange="this.form.requestSubmit()"
-                    class="rounded-lg border-gray-300 focus:ring-2 focus:ring-blue-500">
-                <option value="date" @selected($filterType === 'date')>{{ __('ui.by_date') }}</option>
-                <option value="month" @selected($filterType === 'month')>{{ __('ui.by_month') }}</option>
-            </select>
+    <form method="GET" action="{{ route('admin.attendances.index') }}" data-auto-filter class="mb-4 space-y-2">
+        <div class="flex flex-wrap items-end gap-2">
+            <div class="flex flex-col gap-1">
+                <label for="filter_type" class="text-xs font-semibold text-gray-500">{{ __('ui.filter_by') }}</label>
+                <select id="filter_type" name="filter_type" aria-label="{{ __('ui.filter_by') }}"
+                        onchange="this.form.requestSubmit()"
+                        class="min-w-[11rem] rounded-lg border-gray-300 focus:ring-2 focus:ring-blue-500">
+                    <option value="date" @selected($filterType === 'date')>{{ __('ui.by_date') }}</option>
+                    <option value="month" @selected($filterType === 'month')>{{ __('ui.by_month') }}</option>
+                </select>
+            </div>
+            @if($filterType === 'date')
+                <div class="flex flex-col gap-1" data-filter-panel="date">
+                    <label for="filter_date" class="text-xs font-semibold text-gray-500">{{ __('ui.by_date') }}</label>
+                    <input
+                        id="filter_date"
+                        type="date"
+                        name="date"
+                        value="{{ $date }}"
+                        title="{{ __('ui.by_date') }}"
+                        aria-label="{{ __('ui.by_date') }}"
+                        onchange="this.form.requestSubmit()"
+                        class="min-w-[11rem] rounded-lg border-gray-300 focus:ring-2 focus:ring-blue-500"
+                    >
+                </div>
+            @else
+                <div class="flex flex-col gap-1" data-filter-panel="month">
+                    <label for="filter_month" class="text-xs font-semibold text-gray-500">{{ __('ui.by_month') }}</label>
+                    <input
+                        id="filter_month"
+                        type="month"
+                        name="month"
+                        value="{{ $month }}"
+                        title="{{ __('ui.by_month') }}"
+                        aria-label="{{ __('ui.by_month') }}"
+                        onchange="this.form.requestSubmit()"
+                        class="min-w-[11rem] rounded-lg border-gray-300 focus:ring-2 focus:ring-blue-500"
+                    >
+                </div>
+            @endif
+            <div class="flex flex-col gap-1">
+                <label for="filter_status" class="text-xs font-semibold text-gray-500">{{ __('ui.status') }}</label>
+                <select id="filter_status" name="status" aria-label="{{ __('ui.status') }}" onchange="this.form.requestSubmit()"
+                        class="rounded-lg border-gray-300 focus:ring-2 focus:ring-blue-500">
+                    <option value="">{{ __('ui.all_status') }}</option>
+                    <option value="valid" @selected($status === 'valid')>{{ __('ui.statuses.valid') }}</option>
+                    <option value="pending" @selected($status === 'pending')>{{ __('ui.statuses.pending') }}</option>
+                    <option value="invalid" @selected($status === 'invalid')>{{ __('ui.statuses.invalid') }}</option>
+                </select>
+            </div>
         </div>
-        @if($filterType === 'date')
-            <div class="flex flex-col gap-1" data-filter-panel="date">
-                <label for="filter_date" class="text-xs font-semibold text-gray-500">{{ __('ui.by_date') }}</label>
-                <input
-                    id="filter_date"
-                    type="date"
-                    name="date"
-                    value="{{ $date }}"
-                    title="{{ __('ui.by_date') }}"
-                    aria-label="{{ __('ui.by_date') }}"
-                    onchange="this.form.requestSubmit()"
-                    class="rounded-lg border-gray-300 focus:ring-2 focus:ring-blue-500"
-                >
-            </div>
-        @else
-            <div class="flex flex-col gap-1" data-filter-panel="month">
-                <label for="filter_month" class="text-xs font-semibold text-gray-500">{{ __('ui.by_month') }}</label>
-                <input
-                    id="filter_month"
-                    type="month"
-                    name="month"
-                    value="{{ $month }}"
-                    title="{{ __('ui.by_month') }}"
-                    aria-label="{{ __('ui.by_month') }}"
-                    onchange="this.form.requestSubmit()"
-                    class="rounded-lg border-gray-300 focus:ring-2 focus:ring-blue-500"
-                >
-            </div>
-        @endif
-        <select name="status" aria-label="{{ __('ui.status') }}" onchange="this.form.requestSubmit()"
-                class="rounded-lg border-gray-300 focus:ring-2 focus:ring-blue-500">
-            <option value="">{{ __('ui.all_status') }}</option>
-            <option value="valid" @selected($status === 'valid')>{{ __('ui.statuses.valid') }}</option>
-            <option value="pending" @selected($status === 'pending')>{{ __('ui.statuses.pending') }}</option>
-            <option value="invalid" @selected($status === 'invalid')>{{ __('ui.statuses.invalid') }}</option>
-        </select>
-        <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition">
-            {{ __('ui.filter') }}
-        </button>
-        @if($search !== '' || $status || $date !== '' || $filterType === 'date' || $month !== now()->format('Y-m'))
-            <a href="{{ route('admin.attendances.index') }}" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg transition text-center">
-                {{ __('ui.reset') }}
-            </a>
-        @endif
-        <label class="flex items-center gap-2 text-sm text-gray-600">
-            {{ __('ui.per_page') }}
-            <select name="per_page" onchange="this.form.requestSubmit()"
-                    class="rounded-lg border-gray-300 focus:ring-2 focus:ring-blue-500">
-                @foreach([5, 10, 15, 25, 50, 100] as $option)
-                    <option value="{{ $option }}" @selected((int) $perPage === $option)>{{ $option }}</option>
-                @endforeach
-            </select>
-        </label>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+            <input
+                type="search"
+                name="q"
+                value="{{ $search }}"
+                placeholder="{{ __('ui.search_attendances') }}"
+                class="flex-1 rounded-lg border-gray-300 focus:ring-2 focus:ring-blue-500"
+            >
+            <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition">
+                {{ __('ui.filter') }}
+            </button>
+            @if($search !== '' || $status || $date !== '' || $filterType === 'date' || $month !== now()->format('Y-m'))
+                <a href="{{ route('admin.attendances.index') }}" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg transition text-center">
+                    {{ __('ui.reset') }}
+                </a>
+            @endif
+            <label class="flex items-center gap-2 text-sm text-gray-600">
+                {{ __('ui.per_page') }}
+                <select name="per_page" onchange="this.form.requestSubmit()"
+                        class="rounded-lg border-gray-300 focus:ring-2 focus:ring-blue-500">
+                    @foreach([5, 10, 15, 25, 50, 100] as $option)
+                        <option value="{{ $option }}" @selected((int) $perPage === $option)>{{ $option }}</option>
+                    @endforeach
+                </select>
+            </label>
+        </div>
     </form>
 
     <x-table-view
