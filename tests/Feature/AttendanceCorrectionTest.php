@@ -185,6 +185,32 @@ class AttendanceCorrectionTest extends TestCase
         }
     }
 
+    public function test_bulk_attendance_only_applies_to_checked_employees(): void
+    {
+        $adminRole = Role::create(['name' => 'admin', 'display_name' => 'Admin']);
+        $staffRole = Role::create(['name' => 'staff', 'display_name' => 'Staff']);
+        $admin = User::factory()->create(['role_id' => $adminRole->id]);
+        $employeeA = User::factory()->create(['role_id' => $staffRole->id]);
+        $employeeB = User::factory()->create(['role_id' => $staffRole->id]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.attendances.index'))
+            ->assertOk()
+            ->assertSee('bulk-employee-checkbox', false)
+            ->assertSee('name="user_ids[]"', false);
+
+        $this->actingAs($admin)
+            ->post(route('admin.attendances.bulk'), [
+                'date' => '2026-12-10',
+                'work_mode' => 'WFH',
+                'user_ids' => [$employeeA->id],
+            ])
+            ->assertRedirect();
+
+        $this->assertTrue(Attendance::where('user_id', $employeeA->id)->whereDate('date', '2026-12-10')->exists());
+        $this->assertFalse(Attendance::where('user_id', $employeeB->id)->whereDate('date', '2026-12-10')->exists());
+    }
+
     public function test_admin_can_fill_manual_attendance_for_selected_employee_only(): void
     {
         $adminRole = Role::create(['name' => 'admin', 'display_name' => 'Admin']);

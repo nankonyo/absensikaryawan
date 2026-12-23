@@ -297,6 +297,28 @@
                         <option value="WFA">WFA — Work From Anywhere</option>
                     </select>
                 </div>
+                <div>
+                    <div class="mb-1 flex items-center justify-between gap-2">
+                        <label class="block text-sm font-medium text-gray-700">{{ __('ui.select_employees') }}</label>
+                        <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600">
+                            <input type="checkbox" checked
+                                   onclick="document.querySelectorAll('.bulk-employee-checkbox').forEach(function (cb) { cb.checked = this.checked; }, this)"
+                                   class="h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500">
+                            {{ __('ui.select_all') }}
+                        </label>
+                    </div>
+                    <div class="max-h-48 space-y-1 overflow-y-auto rounded-xl border border-gray-200 p-2">
+                        @forelse($employees as $employee)
+                            <label class="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-gray-700 hover:bg-gray-50">
+                                <input type="checkbox" name="user_ids[]" value="{{ $employee->id }}" checked
+                                       class="bulk-employee-checkbox h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500">
+                                <span>{{ $employee->name }}@if($employee->employee_id) — {{ $employee->employee_id }}@endif</span>
+                            </label>
+                        @empty
+                            <p class="px-2 py-1 text-xs text-gray-500">{{ __('ui.no_team_members') }}</p>
+                        @endforelse
+                    </div>
+                </div>
                 <p class="text-xs text-gray-500">
                     Karyawan yang belum punya absensi pada tanggal tersebut akan dibuatkan absensi masuk dan status valid.
                     Data yang sudah ada akan diubah mode kehadirannya.

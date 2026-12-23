@@ -351,6 +351,7 @@ return [
     'add_attendance' => 'Tambah Absensi',
     'add_attendance_help' => 'Tentukan karyawan, tanggal, jam masuk, dan jam keluar secara manual.',
     'select_employee' => 'Pilih Karyawan',
+    'select_employees' => 'Pilih Karyawan',
     'attendance_created_success' => 'Absensi berhasil ditambahkan',
     'attendance_updated_success' => 'Absensi berhasil diperbarui',
     'attendance_already_exists_for_date' => 'Absensi untuk karyawan dan tanggal tersebut sudah ada. Silakan edit data yang ada.',

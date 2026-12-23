@@ -351,6 +351,7 @@ return [
     'add_attendance' => 'Add Attendance',
     'add_attendance_help' => 'Set the employee, date, check-in time, and check-out time manually.',
     'select_employee' => 'Select Employee',
+    'select_employees' => 'Select Employees',
     'attendance_created_success' => 'Attendance added successfully',
     'attendance_updated_success' => 'Attendance updated successfully',
     'attendance_already_exists_for_date' => 'Attendance for that employee and date already exists. Please edit the existing record.',

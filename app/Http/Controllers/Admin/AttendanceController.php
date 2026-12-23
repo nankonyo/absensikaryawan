@@ -220,6 +220,8 @@ class AttendanceController extends Controller
         $data = $request->validate([
             'date' => ['required', 'date'],
             'work_mode' => ['required', 'in:WFO,WFH,WFA'],
+            'user_ids' => ['required', 'array', 'min:1'],
+            'user_ids.*' => ['integer', 'exists:users,id'],
         ]);
 
         $reason = $data['work_mode'] === 'WFO'
@@ -234,6 +236,7 @@ class AttendanceController extends Controller
         $users = User::query()
             ->whereNull('deleted_at')
             ->where('is_active', true)
+            ->whereIn('id', $data['user_ids'])
             ->whereHas('role', fn ($query) => $query->whereNotIn('name', ['admin', 'direksi']))
             ->get();
 
@@ -266,6 +269,7 @@ class AttendanceController extends Controller
         \App\Models\AuditLog::log('attendance_bulk_updated', 'Attendance', null, null, [
             'date' => $date,
             'work_mode' => $data['work_mode'],
+            'user_ids' => $data['user_ids'],
             'created' => $created,
             'updated' => $updated,
         ]);
