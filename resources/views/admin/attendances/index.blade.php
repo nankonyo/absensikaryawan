@@ -29,9 +29,17 @@
             class="flex-1 rounded-lg border-gray-300 focus:ring-2 focus:ring-blue-500"
         >
         <input
+            type="date"
+            name="date"
+            value="{{ $date }}"
+            title="{{ __('ui.date') }}"
+            class="rounded-lg border-gray-300 focus:ring-2 focus:ring-blue-500"
+        >
+        <input
             type="month"
             name="month"
             value="{{ $month }}"
+            title="{{ __('ui.month') }}"
             class="rounded-lg border-gray-300 focus:ring-2 focus:ring-blue-500"
         >
         <select name="status" onchange="this.form.requestSubmit()"
@@ -44,7 +52,7 @@
         <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition">
             {{ __('ui.filter') }}
         </button>
-        @if($search !== '' || $status || $month !== now()->format('Y-m'))
+        @if($search !== '' || $status || $date !== '' || $month !== now()->format('Y-m'))
             <a href="{{ route('admin.attendances.index') }}" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg transition text-center">
                 {{ __('ui.reset') }}
             </a>

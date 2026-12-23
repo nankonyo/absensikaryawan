@@ -83,6 +83,29 @@ class AdminTableViewTest extends TestCase
             ->assertDontSee('08:00');
     }
 
+    public function test_attendance_list_can_filter_by_exact_date(): void
+    {
+        Attendance::create([
+            'user_id' => $this->admin->id,
+            'date' => '2026-12-10',
+            'check_in' => '08:00:00',
+            'status' => 'valid',
+        ]);
+        Attendance::create([
+            'user_id' => $this->admin->id,
+            'date' => '2026-12-11',
+            'check_in' => '09:00:00',
+            'status' => 'valid',
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.attendances.index', ['date' => '2026-12-10']))
+            ->assertOk()
+            ->assertSee('name="date"', false)
+            ->assertSee('08:00')
+            ->assertDontSee('09:00');
+    }
+
     public function test_attendance_employee_cell_shows_department_without_unit(): void
     {
         $department = Department::create(['name' => 'Engineering']);
