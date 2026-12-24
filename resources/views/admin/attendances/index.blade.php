@@ -19,6 +19,21 @@
             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
             Absen / Edit Massal
         </button>
+        <label class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700">
+            <input type="checkbox" id="attendance-select-all"
+                   onclick="document.querySelectorAll('.attendance-bulk-checkbox').forEach(function (b) { b.checked = this.checked; }, this); var btn = document.getElementById('attendance-bulk-delete-btn'); if (btn) { btn.classList.toggle('hidden', !this.checked); btn.classList.toggle('inline-flex', this.checked); }"
+                   class="h-4 w-4 rounded border-gray-300 text-red-600 focus:ring-red-500">
+            {{ __('ui.select_all') }}
+        </label>
+        <form id="attendance-bulk-delete-form" method="POST" action="{{ route('admin.attendances.bulk-destroy') }}" class="hidden">
+            @csrf
+            @method('DELETE')
+        </form>
+        <button type="submit" form="attendance-bulk-delete-form" id="attendance-bulk-delete-btn"
+                onclick="return confirm('{{ __('ui.confirm_delete_selected') }}')"
+                class="hidden items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700">
+            {{ __('ui.delete_selected') }}
+        </button>
     </div>
     <form method="GET" action="{{ route('admin.attendances.index') }}" data-auto-filter class="mb-4 space-y-2">
         <div class="flex flex-wrap items-end gap-2">
@@ -102,6 +117,7 @@
 
     <x-table-view
         :headers="[
+            '',
             __('ui.employee'),
             __('ui.date'),
             __('ui.reason'),
@@ -115,8 +131,17 @@
     >
         @foreach($attendances as $attendance)
             <tr>
+                <td data-label="" class="px-4 py-4">
+                    <input type="checkbox" name="ids[]" value="{{ $attendance->id }}" form="attendance-bulk-delete-form"
+                           aria-label="{{ __('ui.select_all') }}"
+                           class="attendance-bulk-checkbox h-4 w-4 rounded border-gray-300 text-red-600 focus:ring-red-500"
+                           onclick="var boxes=document.querySelectorAll('.attendance-bulk-checkbox'); var btn=document.getElementById('attendance-bulk-delete-btn'); if(btn){var any=Array.from(boxes).some(function(b){return b.checked;}); btn.classList.toggle('hidden', !any); btn.classList.toggle('inline-flex', any);}">
+                </td>
                 <td data-label="{{ __('ui.employee') }}" class="px-6 py-4 whitespace-nowrap">
                     <x-employee-cell :user="$attendance->user" />
+                </td>
+                <td data-label="{{ __('ui.date') }}" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    {{ $attendance->date->format('d-m-Y') }}
                 </td>
                 <td data-label="{{ __('ui.date') }}" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     {{ $attendance->date->format('d-m-Y') }}
@@ -161,7 +186,7 @@
                             :aria-expanded="open"
                             @click="
                                 const rect = $el.getBoundingClientRect();
-                                const menuHeight = 72;
+                                const menuHeight = 112;
 
                                 open = ! open;
                                 top = rect.bottom + menuHeight > window.innerHeight
@@ -202,6 +227,14 @@
                                     class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100">
                                 Edit Absen
                             </button>
+                            <form method="POST" action="{{ route('admin.attendances.destroy', $attendance) }}"
+                                  onsubmit="return confirm('{{ __('ui.confirm_delete_text') }}')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="block w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50">
+                                    {{ __('ui.delete') }}
+                                </button>
+                            </form>
                         </div>
                     </div>
                 </td>

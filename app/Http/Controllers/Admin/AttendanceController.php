@@ -283,6 +283,39 @@ class AttendanceController extends Controller
         return back()->with('success', 'Absen massal '.$data['work_mode'].' disimpan. '.$created.' dibuat, '.$updated.' diperbarui.');
     }
 
+    public function destroy(Attendance $attendance)
+    {
+        $oldValues = $attendance->toArray();
+
+        $attendance->delete();
+
+        \App\Models\AuditLog::log('attendance_deleted', 'Attendance', $attendance->id, $oldValues);
+
+        return back()->with('success', __('ui.attendance_deleted_success'));
+    }
+
+    public function bulkDestroy(Request $request)
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:attendances,id'],
+        ]);
+
+        $attendances = Attendance::whereIn('id', $data['ids'])->get();
+        $ids = $attendances->pluck('id')->all();
+
+        foreach ($attendances as $attendance) {
+            $attendance->delete();
+        }
+
+        \App\Models\AuditLog::log('attendance_bulk_deleted', 'Attendance', null, null, [
+            'ids' => $ids,
+            'count' => count($ids),
+        ]);
+
+        return back()->with('success', __('ui.attendance_bulk_deleted_success', ['count' => count($ids)]));
+    }
+
     public function show(Attendance $attendance)
     {
         $attendance->load('user');

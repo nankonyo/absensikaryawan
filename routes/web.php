@@ -73,6 +73,8 @@ Route::middleware(['auth', 'role:direksi,admin'])->name('admin.')->group(functio
         Route::put('/attendances/{attendance}', [App\Http\Controllers\Admin\AttendanceController::class, 'update'])->name('attendances.update');
         Route::put('/attendances/{attendance}/reason', [App\Http\Controllers\Admin\AttendanceController::class, 'updateReason'])->name('attendances.update-reason');
         Route::post('/attendances/bulk', [App\Http\Controllers\Admin\AttendanceController::class, 'bulkStore'])->name('attendances.bulk');
+        Route::delete('/attendances/bulk', [App\Http\Controllers\Admin\AttendanceController::class, 'bulkDestroy'])->name('attendances.bulk-destroy');
+        Route::delete('/attendances/{attendance}', [App\Http\Controllers\Admin\AttendanceController::class, 'destroy'])->name('attendances.destroy');
 
         // Forgot-attendance reports from employees, reviewed/edited by HRD/admin.
         Route::get('/attendance-corrections', [App\Http\Controllers\Admin\AttendanceCorrectionController::class, 'index'])->name('attendance-corrections.index');
