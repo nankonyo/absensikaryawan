@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Attendance;
 use App\Models\AttendanceCorrection;
+use App\Models\Leave;
+use App\Models\LeaveType;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -183,6 +185,77 @@ class AttendanceCorrectionTest extends TestCase
                 $this->assertSame('17:00', \Carbon\Carbon::parse($row->check_out)->format('H:i'));
             }
         }
+    }
+
+    public function test_bulk_and_manual_range_attendance_skip_employees_on_approved_leave(): void
+    {
+        $adminRole = Role::create(['name' => 'admin', 'display_name' => 'Admin']);
+        $staffRole = Role::create(['name' => 'staff', 'display_name' => 'Staff']);
+        $admin = User::factory()->create(['role_id' => $adminRole->id]);
+        $employee = User::factory()->create(['role_id' => $staffRole->id]);
+        $leaveType = LeaveType::create(['name' => 'Cuti Tahunan', 'category' => 'cuti']);
+
+        $leave = Leave::create([
+            'user_id' => $employee->id,
+            'start_date' => '2026-12-10',
+            'end_date' => '2026-12-11',
+            'days' => 2,
+            'leave_type_id' => $leaveType->id,
+            'reason' => 'Family event',
+            'status' => 'approved',
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.attendances.bulk'), [
+                'date' => '2026-12-10',
+                'work_mode' => 'WFO',
+                'user_ids' => [$employee->id],
+            ])
+            ->assertRedirect();
+
+        $this->actingAs($admin)
+            ->post(route('admin.attendance-corrections.manual'), [
+                'start_date' => '2026-12-10',
+                'end_date' => '2026-12-11',
+                'check_in_time' => '08:00',
+                'check_out_time' => '17:00',
+                'work_mode' => 'WFO',
+            ])
+            ->assertRedirect();
+
+        $this->assertFalse(Attendance::where('user_id', $employee->id)->exists());
+        $this->assertSame(2, (int) $leave->days);
+    }
+
+    public function test_attendance_recap_marks_approved_leave_status(): void
+    {
+        $adminRole = Role::create(['name' => 'admin', 'display_name' => 'Admin']);
+        $staffRole = Role::create(['name' => 'staff', 'display_name' => 'Staff']);
+        $admin = User::factory()->create(['role_id' => $adminRole->id]);
+        $employee = User::factory()->create(['role_id' => $staffRole->id]);
+        $leaveType = LeaveType::create(['name' => 'Cuti Tahunan', 'category' => 'cuti']);
+
+        Leave::create([
+            'user_id' => $employee->id,
+            'start_date' => '2026-12-10',
+            'end_date' => '2026-12-10',
+            'days' => 1,
+            'leave_type_id' => $leaveType->id,
+            'reason' => 'Family event',
+            'status' => 'approved',
+        ]);
+
+        Attendance::create([
+            'user_id' => $employee->id,
+            'date' => '2026-12-10',
+            'check_in' => '08:00:00',
+            'status' => 'valid',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.attendances.index', ['filter_type' => 'month', 'month' => '2026-12']))
+            ->assertOk()
+            ->assertSee('Cuti Tahunan');
     }
 
     public function test_bulk_attendance_only_applies_to_checked_employees(): void

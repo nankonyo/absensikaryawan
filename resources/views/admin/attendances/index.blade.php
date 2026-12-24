@@ -163,7 +163,12 @@
                     {{ $attendance->check_out ? \Carbon\Carbon::parse($attendance->check_out)->format('H:i') : '-' }}
                 </td>
                 <td data-label="{{ __('ui.status') }}" class="px-6 py-4 whitespace-nowrap">
-                    @if($attendance->status !== 'valid')
+                    @php($leaveOnDay = $leaveByUserDate[$attendance->user_id][$attendance->date->toDateString()] ?? null)
+                    @if($leaveOnDay)
+                        <span class="inline-flex items-center rounded border border-gray-300 bg-white px-2 py-1 text-xs font-medium text-gray-700">
+                            {{ __('ui.leave') }}@if($leaveOnDay->leaveType) — {{ $leaveOnDay->leaveType->name }}@endif
+                        </span>
+                    @elseif($attendance->status !== 'valid')
                         <span class="inline-flex items-center rounded border border-gray-300 bg-white px-2 py-1 text-xs font-medium text-gray-700">
                             {{ $attendance->statusLabel() }}
                         </span>
@@ -354,7 +359,7 @@
                 </div>
                 <p class="text-xs text-gray-500">
                     Karyawan yang belum punya absensi pada tanggal tersebut akan dibuatkan absensi masuk dan status valid.
-                    Data yang sudah ada akan diubah mode kehadirannya.
+                    Data yang sudah ada akan diubah mode kehadirannya. Karyawan yang sedang cuti approved akan dilewati.
                 </p>
                 <button type="submit" class="w-full rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">
                     Simpan Absen Massal

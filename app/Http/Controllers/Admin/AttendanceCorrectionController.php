@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\AttendanceCorrection;
 use App\Models\AttendanceReason;
+use App\Models\Leave;
 use App\Services\AppNotificationService;
 use App\Services\AttendanceService;
 use Carbon\Carbon;
@@ -108,11 +109,25 @@ class AttendanceCorrectionController extends Controller
 
         $created = 0;
         $updated = 0;
+        $skipped = 0;
 
         for ($date = $start->copy(); $date->lte($end); $date->addDay()) {
             $dateString = $date->toDateString();
 
+            $leaveUserIds = Leave::query()
+                ->where('status', 'approved')
+                ->whereDate('start_date', '<=', $dateString)
+                ->whereDate('end_date', '>=', $dateString)
+                ->pluck('user_id')
+                ->all();
+
             foreach ($employees as $employee) {
+                if (in_array($employee->id, $leaveUserIds, true)) {
+                    $skipped++;
+
+                    continue;
+                }
+
                 $attendance = Attendance::where('user_id', $employee->id)
                     ->whereDate('date', $dateString)
                     ->first();
@@ -151,11 +166,13 @@ class AttendanceCorrectionController extends Controller
             'work_mode' => $data['work_mode'],
             'created' => $created,
             'updated' => $updated,
+            'skipped_leave' => $skipped,
         ]);
 
         return back()->with('success', __('ui.manual_attendance_saved', [
             'created' => $created,
             'updated' => $updated,
+            'skipped' => $skipped,
         ]));
     }
 

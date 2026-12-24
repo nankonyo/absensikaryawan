@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\AttendanceReason;
+use App\Models\Leave;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\AttendanceService;
@@ -65,6 +66,40 @@ class AttendanceController extends Controller
             ->orderBy('name')
             ->get(['id', 'name', 'employee_id', 'email']);
 
+        $leaveByUserDate = [];
+        $pageAttendances = $attendances->getCollection();
+
+        if ($pageAttendances->isNotEmpty()) {
+            $dates = $pageAttendances->map(fn (Attendance $attendance) => $attendance->date->toDateString());
+            $minDate = $dates->min();
+            $maxDate = $dates->max();
+            $userIds = $pageAttendances->pluck('user_id')->unique()->all();
+
+            $leaves = Leave::with('leaveType')
+                ->where('status', 'approved')
+                ->whereIn('user_id', $userIds)
+                ->whereDate('start_date', '<=', $maxDate)
+                ->whereDate('end_date', '>=', $minDate)
+                ->get();
+
+            foreach ($leaves as $leave) {
+                $from = Carbon::parse($leave->start_date)->startOfDay();
+                $to = Carbon::parse($leave->end_date)->startOfDay();
+
+                if ($from->lt(Carbon::parse($minDate))) {
+                    $from = Carbon::parse($minDate);
+                }
+
+                if ($to->gt(Carbon::parse($maxDate))) {
+                    $to = Carbon::parse($maxDate);
+                }
+
+                for ($day = $from->copy(); $day->lte($to); $day->addDay()) {
+                    $leaveByUserDate[$leave->user_id][$day->toDateString()] = $leave;
+                }
+            }
+        }
+
         return view('admin.attendances.index', [
             'attendances' => $attendances,
             'search' => $search,
@@ -75,6 +110,7 @@ class AttendanceController extends Controller
             'perPage' => $perPage,
             'reasons' => $reasons,
             'employees' => $employees,
+            'leaveByUserDate' => $leaveByUserDate,
         ]);
     }
 
@@ -242,8 +278,22 @@ class AttendanceController extends Controller
 
         $created = 0;
         $updated = 0;
+        $skipped = 0;
+
+        $leaveUserIds = Leave::query()
+            ->where('status', 'approved')
+            ->whereDate('start_date', '<=', $date)
+            ->whereDate('end_date', '>=', $date)
+            ->pluck('user_id')
+            ->all();
 
         foreach ($users as $user) {
+            if (in_array($user->id, $leaveUserIds, true)) {
+                $skipped++;
+
+                continue;
+            }
+
             $attendance = Attendance::where('user_id', $user->id)
                 ->whereDate('date', $date)
                 ->first();
@@ -278,9 +328,15 @@ class AttendanceController extends Controller
             'user_ids' => $data['user_ids'],
             'created' => $created,
             'updated' => $updated,
+            'skipped_leave' => $skipped,
         ]);
 
-        return back()->with('success', 'Absen massal '.$data['work_mode'].' disimpan. '.$created.' dibuat, '.$updated.' diperbarui.');
+        return back()->with('success', __('ui.attendance_bulk_saved', [
+            'mode' => $data['work_mode'],
+            'created' => $created,
+            'updated' => $updated,
+            'skipped' => $skipped,
+        ]));
     }
 
     public function destroy(Attendance $attendance)
