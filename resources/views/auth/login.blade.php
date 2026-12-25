@@ -94,7 +94,13 @@
                     </p>
                 </div>
 
-                <div id="loginAlert" class="hidden rounded-xl border px-4 py-3 text-sm font-medium"></div>
+                @if($errors->any())
+                    <div id="loginAlert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-600">
+                        {{ $errors->first() }}
+                    </div>
+                @else
+                    <div id="loginAlert" class="hidden rounded-xl border px-4 py-3 text-sm font-medium"></div>
+                @endif
 
                 <form id="loginForm" method="POST" action="{{ route('login') }}" class="space-y-5">
                     @csrf
@@ -198,31 +204,6 @@
             const submitBtn = document.getElementById('submitBtn');
             const submitText = document.getElementById('submitText');
             const submitIcon = document.getElementById('submitIcon');
-            const alertBox = document.getElementById('loginAlert');
-            const emailError = document.getElementById('emailError');
-            const passwordError = document.getElementById('passwordError');
-
-            const toast = (type, message) => {
-                if (window.toastr) {
-                    window.toastr[type](message, type === 'success' ? 'Berhasil' : 'Gagal');
-                }
-            };
-
-            const showAlert = (message, type = 'error') => {
-                alertBox.textContent = message;
-                alertBox.className = 'rounded-xl border px-4 py-3 text-sm font-medium ' + (type === 'success'
-                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                    : 'border-red-200 bg-red-50 text-red-600');
-                alertBox.classList.remove('hidden');
-            };
-
-            const clearErrors = () => {
-                alertBox.classList.add('hidden');
-                [emailError, passwordError].forEach((element) => {
-                    element.textContent = '';
-                    element.classList.add('hidden');
-                });
-            };
 
             document.getElementById('togglePassword').addEventListener('click', function () {
                 const password = document.getElementById('password');
@@ -232,60 +213,11 @@
                 icon.style.opacity = visible ? '1' : '.5';
             });
 
-            form.addEventListener('submit', async function (event) {
-                event.preventDefault();
-                clearErrors();
-
+            form.addEventListener('submit', function () {
                 submitBtn.disabled = true;
                 submitText.textContent = 'Memverifikasi...';
                 submitIcon.classList.add('animate-spin');
                 if (window.iaStartProgress) window.iaStartProgress();
-
-                try {
-                    const response = await fetch(form.action, {
-                        method: 'POST',
-                        headers: {
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                            'Accept': 'application/json',
-                        },
-                        body: new FormData(form),
-                    });
-
-                    const data = await response.json();
-
-                    if (response.ok && data.status) {
-                        if (window.iaFinishProgress) window.iaFinishProgress();
-                        toast('success', data.message || 'Berhasil masuk.');
-                        const redirectUrl = data.redirect || '{{ route('dashboard') }}';
-
-                        window.location.href = redirectUrl;
-                        return;
-                    }
-
-                    if (response.status === 422 && data.errors) {
-                        if (data.errors.email) {
-                            emailError.textContent = data.errors.email[0];
-                            emailError.classList.remove('hidden');
-                        }
-                        if (data.errors.password) {
-                            passwordError.textContent = data.errors.password[0];
-                            passwordError.classList.remove('hidden');
-                        }
-                        toast('error', Object.values(data.errors)[0]?.[0] || 'Data login tidak valid.');
-                    } else {
-                        showAlert(data.message || 'Email atau kata sandi salah.');
-                        toast('error', data.message || 'Email atau kata sandi salah.');
-                    }
-                } catch (error) {
-                    showAlert('Terjadi kesalahan saat menghubungi server.');
-                    toast('error', 'Terjadi kesalahan saat menghubungi server.');
-                } finally {
-                    if (window.iaFinishProgress) window.iaFinishProgress();
-                    submitBtn.disabled = false;
-                    submitText.textContent = 'Masuk Aplikasi';
-                    submitIcon.classList.remove('animate-spin');
-                }
             });
         });
     </script>
