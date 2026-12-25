@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Attendance;
 use App\Models\AttendanceCorrection;
+use App\Models\Holiday;
 use App\Models\Leave;
 use App\Models\LeaveType;
 use App\Models\Role;
@@ -227,6 +228,47 @@ class AttendanceCorrectionTest extends TestCase
         $this->assertSame(2, (int) $leave->days);
     }
 
+    public function test_bulk_and_manual_range_skip_national_holidays_and_off_days(): void
+    {
+        $adminRole = Role::create(['name' => 'admin', 'display_name' => 'Admin']);
+        $staffRole = Role::create(['name' => 'staff', 'display_name' => 'Staff']);
+        $admin = User::factory()->create(['role_id' => $adminRole->id]);
+        $employee = User::factory()->create(['role_id' => $staffRole->id]);
+
+        Holiday::create([
+            'date' => '2026-12-25',
+            'name' => 'Hari Raya Natal',
+            'type' => 'national',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.attendances.bulk'), [
+                'date' => '2026-12-25',
+                'work_mode' => 'WFO',
+                'user_ids' => [$employee->id],
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('error');
+
+        $this->assertFalse(Attendance::where('user_id', $employee->id)->exists());
+
+        $this->actingAs($admin)
+            ->post(route('admin.attendance-corrections.manual'), [
+                'user' => $employee->id,
+                'start_date' => '2026-12-24',
+                'end_date' => '2026-12-26',
+                'check_in_time' => '08:00',
+                'check_out_time' => '17:00',
+                'work_mode' => 'WFO',
+            ])
+            ->assertRedirect();
+
+        $this->assertTrue(Attendance::where('user_id', $employee->id)->whereDate('date', '2026-12-24')->exists());
+        $this->assertFalse(Attendance::where('user_id', $employee->id)->whereDate('date', '2026-12-25')->exists());
+        $this->assertFalse(Attendance::where('user_id', $employee->id)->whereDate('date', '2026-12-26')->exists());
+    }
+
     public function test_attendance_recap_marks_approved_leave_status(): void
     {
         $adminRole = Role::create(['name' => 'admin', 'display_name' => 'Admin']);
@@ -295,16 +337,16 @@ class AttendanceCorrectionTest extends TestCase
         $this->actingAs($admin)
             ->post(route('admin.attendance-corrections.manual'), [
                 'user' => $employeeA->id,
-                'start_date' => '2026-12-05',
-                'end_date' => '2026-12-05',
+                'start_date' => '2026-12-04',
+                'end_date' => '2026-12-04',
                 'check_in_time' => '08:00',
                 'check_out_time' => '17:00',
                 'work_mode' => 'WFO',
             ])
             ->assertRedirect();
 
-        $this->assertTrue(Attendance::where('user_id', $employeeA->id)->whereDate('date', '2026-12-05')->exists());
-        $this->assertFalse(Attendance::where('user_id', $employeeB->id)->whereDate('date', '2026-12-05')->exists());
+        $this->assertTrue(Attendance::where('user_id', $employeeA->id)->whereDate('date', '2026-12-04')->exists());
+        $this->assertFalse(Attendance::where('user_id', $employeeB->id)->whereDate('date', '2026-12-04')->exists());
     }
 
     public function test_admin_can_add_and_edit_attendance_with_manual_date_and_times(): void

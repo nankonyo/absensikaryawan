@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\AttendanceReason;
+use App\Models\Holiday;
 use App\Models\Leave;
 use App\Models\Setting;
 use App\Models\User;
@@ -268,6 +269,14 @@ class AttendanceController extends Controller
             );
 
         $date = Carbon::parse($data['date'])->toDateString();
+
+        if (Holiday::isDayOff(Carbon::parse($date))) {
+            return back()->with('error', __('ui.attendance_bulk_day_off', [
+                'date' => Carbon::parse($date)->format('d-m-Y'),
+                'name' => Holiday::dayOffName(Carbon::parse($date)),
+            ]));
+        }
+
         $checkInTime = Carbon::createFromFormat('H:i', (string) Setting::get('work_start_time', '08:00'))->format('H:i:s');
         $users = User::query()
             ->whereNull('deleted_at')

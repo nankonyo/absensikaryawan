@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\AttendanceCorrection;
 use App\Models\AttendanceReason;
+use App\Models\Holiday;
 use App\Models\Leave;
 use App\Services\AppNotificationService;
 use App\Services\AttendanceService;
@@ -110,8 +111,15 @@ class AttendanceCorrectionController extends Controller
         $created = 0;
         $updated = 0;
         $skipped = 0;
+        $skippedDays = 0;
 
         for ($date = $start->copy(); $date->lte($end); $date->addDay()) {
+            if (Holiday::isDayOff($date)) {
+                $skippedDays++;
+
+                continue;
+            }
+
             $dateString = $date->toDateString();
 
             $leaveUserIds = Leave::query()
@@ -167,12 +175,14 @@ class AttendanceCorrectionController extends Controller
             'created' => $created,
             'updated' => $updated,
             'skipped_leave' => $skipped,
+            'skipped_days' => $skippedDays,
         ]);
 
         return back()->with('success', __('ui.manual_attendance_saved', [
             'created' => $created,
             'updated' => $updated,
             'skipped' => $skipped,
+            'skipped_days' => $skippedDays,
         ]));
     }
 

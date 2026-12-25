@@ -14,7 +14,7 @@
                 class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
             {{ __('ui.add_attendance') }}
         </button>
-        <button type="button" @click="bulkOpen = true"
+        <button type="button" @click="bulkOpen = true; document.querySelectorAll('.bulk-employee-checkbox, .bulk-select-all-employee').forEach(function (cb) { cb.checked = false; })"
                 class="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700">
             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
             Absen / Edit Massal
@@ -339,16 +339,16 @@
                     <div class="mb-1 flex items-center justify-between gap-2">
                         <label class="block text-sm font-medium text-gray-700">{{ __('ui.select_employees') }}</label>
                         <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600">
-                            <input type="checkbox" checked
+                            <input type="checkbox"
                                    onclick="document.querySelectorAll('.bulk-employee-checkbox').forEach(function (cb) { cb.checked = this.checked; }, this)"
-                                   class="h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500">
+                                   class="bulk-select-all-employee h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500">
                             {{ __('ui.select_all') }}
                         </label>
                     </div>
                     <div class="max-h-48 space-y-1 overflow-y-auto rounded-xl border border-gray-200 p-2">
                         @forelse($employees as $employee)
                             <label class="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-gray-700 hover:bg-gray-50">
-                                <input type="checkbox" name="user_ids[]" value="{{ $employee->id }}" checked
+                                <input type="checkbox" name="user_ids[]" value="{{ $employee->id }}"
                                        class="bulk-employee-checkbox h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500">
                                 <span>{{ $employee->name }}@if($employee->employee_id) — {{ $employee->employee_id }}@endif</span>
                             </label>
